@@ -19,12 +19,12 @@
 
     <!-- Scroll story -->
     <div class="story" id="story" aria-live="polite">
-      <p class="story-line" data-from="-1" data-to="0.06"><span data-i18n="story0">Faz scroll para montar a árvore</span><span class="story-arrow" aria-hidden="true">↓</span></p>
-      <p class="story-line" data-from="0.06" data-to="0.39" data-i18n="story1">Primeiro, os ramos…</p>
-      <p class="story-line" data-from="0.39" data-to="0.54" data-i18n="story2">depois, a fita dourada</p>
-      <p class="story-line" data-from="0.54" data-to="0.70" data-i18n="story3">as bolas, uma a uma</p>
-      <p class="story-line" data-from="0.70" data-to="0.84" data-i18n="story4">as luzes…</p>
-      <p class="story-line" data-from="0.84" data-to="0.93" data-i18n="story5">e, por fim, a estrela ✨</p>
+      <p class="story-line" data-from="-1" data-to="0.06"><span data-i18n="story0">Faz scroll, que a árvore não se monta sozinha</span><span class="story-arrow" aria-hidden="true">↓</span></p>
+      <p class="story-line" data-from="0.06" data-to="0.39" data-i18n="story1">Primeiro, os ramos. O manual perdeu-se…</p>
+      <p class="story-line" data-from="0.39" data-to="0.54" data-i18n="story2">depois, a fita que o gato já queria roubar</p>
+      <p class="story-line" data-from="0.54" data-to="0.70" data-i18n="story3">as bolas: metade sobrevive até aos Reis</p>
+      <p class="story-line" data-from="0.70" data-to="0.84" data-i18n="story4">as luzes, só três horas a desembaraçar…</p>
+      <p class="story-line" data-from="0.84" data-to="0.93" data-i18n="story5">e a estrela! Está direita? Mais ou menos ✨</p>
     </div>
     <div class="build-bar" aria-hidden="true"><span id="build-fill"></span></div>
     <div class="scroll-space" aria-hidden="true"></div>
@@ -51,6 +51,7 @@
         <option value="Joyeux Noël!">Français</option>
         <option value="Frohe Weihnachten!">Deutsch</option>
       </select>
+      <button class="btn btn-icon" id="music-toggle" type="button" aria-expanded="false" aria-controls="music-panel" aria-label="Playlist de Natal">♪</button>
     </nav>
 
     <!-- Presents (positioned at the tree base by JS) -->
@@ -82,13 +83,20 @@
     </div>
     <p class="decorate-hint" id="decorate-hint" hidden data-i18n="hint">Toca na árvore para pendurar uma bola</p>
 
-    <!-- Music panel -->
-    <section class="music-panel" id="music-panel" aria-label="Música de Natal">
-      <div class="music-tabs">
-        <span class="music-note" id="music-note" data-i18n="musicNote">Toca em qualquer sítio para começar</span>
+    <section class="music-panel" id="music-panel" hidden aria-label="Playlist de Natal">
+      <div class="music-head">
+        <button class="btn btn-small" id="bg-toggle" type="button" aria-pressed="true">♪ Jazz de fundo: ligado</button>
+        <button class="btn btn-small" id="music-close" type="button" aria-label="Fechar">✕</button>
       </div>
       <div id="spotify-embed"></div>
     </section>
+
+    <audio
+      id="bg-audio"
+      src="assets/audio/christmas-jazz-christmas-holiday-347485.mp3"
+      preload="auto"
+      loop
+    ></audio>
 
     <!-- Present message -->
     <dialog class="sheet" id="gift-dialog">
@@ -98,6 +106,5 @@
     </dialog>
 
     <script src="./script.js"></script>
-    <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
   </body>
 </html>

@@ -156,26 +156,26 @@ const GIFTS = {
 
 const UI = {
   pt: {
-    chooseLang: "Escolher língua", musicNote: "Toca em qualquer sítio para começar",
+    chooseLang: "Escolher língua", jazzOn: "♪ Jazz de fundo: ligado", jazzOff: "♪ Jazz de fundo: desligado",
     clear: "Limpar as minhas", decorate: "✚ Decorar", done: "✓ Feito",
     hint: "Toca na árvore para pendurar uma bola", close: "Fechar", 
     lightsPrefix: "Luzes",
     openPresent: "Abrir presente",
     presentHint: "🎁 Clica num presente para o abrir",
     presentHintTouch: "🎁 Agita o telemóvel ou toca num presente",
-    story0: "Faz scroll para montar a árvore", story1: "Primeiro, os ramos…", story2: "depois, a fita dourada",
-    story3: "as bolas, uma a uma", story4: "as luzes…", story5: "e, por fim, a estrela ✨",
+    story0: "Faz scroll, que a árvore não se monta sozinha", story0Touch: "Desliza, que a árvore não se monta sozinha", story1: "Primeiro, os ramos. O manual perdeu-se…", story2: "depois, a fita que o gato já queria roubar",
+    story3: "as bolas: metade sobrevive até aos Reis", story4: "as luzes, só três horas a desembaraçar…", story5: "e a estrela! Está direita? Mais ou menos ✨",
   },
   en: {
-    chooseLang: "Choose language", musicNote: "Tap anywhere to start",
+    chooseLang: "Choose language", jazzOn: "♪ Background jazz: on", jazzOff: "♪ Background jazz: off",
     clear: "Clear mine", decorate: "✚ Decorate", done: "✓ Done",
     hint: "Tap the tree to hang a bauble", close: "Close", 
     lightsPrefix: "Lights",
     openPresent: "Open present",
     presentHint: "🎁 Click a present to open it",
     presentHintTouch: "🎁 Shake your phone or tap a present",
-    story0: "Scroll to build the tree", story1: "First, the branches…", story2: "then the golden garland",
-    story3: "the baubles, one by one", story4: "the lights…", story5: "and finally, the star ✨",
+    story0: "Scroll, this tree won't build itself", story0Touch: "Swipe, this tree won't build itself", story1: "First, the branches. We lost the manual…", story2: "then the garland the cat wanted to steal",
+    story3: "the baubles: half will make it to January", story4: "the lights, only three hours to untangle…", story5: "and the star! Is it straight? Sort of ✨",
   },
 };
 
@@ -220,7 +220,8 @@ const ui = () => (lang === "Feliz Natal!" ? UI.pt : UI.en);
 const renderUI = () => {
   document.documentElement.lang = lang === "Feliz Natal!" ? "pt-PT" : "en";
   document.querySelectorAll("[data-i18n]").forEach((el) => {
-    el.textContent = ui()[el.dataset.i18n];
+    const key = el.dataset.i18n;
+    el.textContent = (isTouch && ui()[`${key}Touch`]) || ui()[key];
   });
   document.querySelectorAll(".present").forEach((p) => p.setAttribute("aria-label", ui().openPresent));
   const presentHint = document.getElementById("present-hint");
@@ -292,6 +293,7 @@ const renderLabels = () => {
   });
   renderUI();
   updateLightsLabel();
+  if (typeof updateBgToggle === "function") updateBgToggle();
   tickCountdown();
 };
 
@@ -304,70 +306,91 @@ picker.addEventListener("change", () => {
 
 setInterval(tickCountdown, 1000);
 
-/* ---------- Music (Spotify embed, always on) ---------- */
+/* ---------- Music ---------- */
+/* Background jazz (royalty-free) starts on the first tap/click/key.
+   The ♪ button opens the Spotify "Christmas Hits" playlist; playing a song there pauses the jazz. */
 
-const musicNote = $("music-note");
+const audio = $("bg-audio");
+const musicToggle = $("music-toggle");
+const musicPanel = $("music-panel");
+const bgToggle = $("bg-toggle");
 const embedHost = $("spotify-embed");
-// Dean Martin – "Let It Snow! Let It Snow! Let It Snow!" (The Dean Martin Christmas Album, 1966)
-const TRACK_ID = "1dQPM6NTmRjDHFiXQpwEOi";
-const TRACK_URI = `spotify:track:${TRACK_ID}`;
-const TRACK_SRC = `https://open.spotify.com/embed/track/${TRACK_ID}?utm_source=generator&theme=0`;
-const EMBED_HEIGHT = window.matchMedia("(max-width: 700px)").matches ? 80 : 152;
+const PLAYLIST_ID = "37i9dQZF1DX0Yxoavh5qJV";
+// compact player on phones so it does not cover the tree
+const EMBED_HEIGHT = window.matchMedia("(max-width: 700px)").matches ? 80 : 352;
+let jazzOn = store.get("xmas-music", true) !== false;
+let spotifyPlaying = false;
+let spotifyLoaded = false;
 
-let spotifyController = null;
-let wantsMusic = false;
-let isPlaying = false;
-
-const startMusic = () => {
-  wantsMusic = true;
-  if (spotifyController && !isPlaying) spotifyController.play();
+const playJazz = async () => {
+  if (!jazzOn || spotifyPlaying) return;
+  try {
+    await audio.play();
+  } catch {
+    /* blocked until the visitor interacts */
+  }
 };
 
-window.onSpotifyIframeApiReady = (IFrameAPI) => {
-  IFrameAPI.createController(
-    embedHost,
-    { uri: TRACK_URI, width: "100%", height: EMBED_HEIGHT },
-    (controller) => {
-      spotifyController = controller;
-      let restarting = false;
-      controller.addListener("playback_update", (event) => {
-        const data = event?.data;
-        if (!data) return;
-        isPlaying = !data.isPaused;
-        if (isPlaying) musicNote.hidden = true;
-        // loop the song: when it reaches the end, start again
-        const atEnd = data.duration > 0 && data.position >= data.duration - 600;
-        if (atEnd && wantsMusic && !restarting) {
-          restarting = true;
-          controller.seek(0);
-          controller.resume();
-          setTimeout(() => {
-            restarting = false;
-          }, 2000);
-        }
-      });
-      controller.addListener("ready", () => {
-        if (wantsMusic) controller.play();
-      });
-    }
-  );
+const updateBgToggle = () => {
+  bgToggle.textContent = jazzOn ? ui().jazzOn : ui().jazzOff;
+  bgToggle.setAttribute("aria-pressed", String(jazzOn));
 };
 
-// If the API script cannot load, fall back to the plain embed
-setTimeout(() => {
-  if (spotifyController || embedHost.tagName === "IFRAME") return;
-  const frame = document.createElement("iframe");
-  frame.title = "Leitor do Spotify";
-  frame.width = "100%";
-  frame.height = String(EMBED_HEIGHT);
-  frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-  frame.src = TRACK_SRC;
-  frame.style.border = "0";
-  embedHost.replaceWith(frame);
-}, 6000);
+audio.volume = 0.7;
+
+bgToggle.addEventListener("click", () => {
+  jazzOn = !jazzOn;
+  store.set("xmas-music", jazzOn);
+  if (jazzOn) playJazz();
+  else audio.pause();
+  updateBgToggle();
+});
+
+const loadSpotify = () => {
+  if (spotifyLoaded) return;
+  spotifyLoaded = true;
+  window.onSpotifyIframeApiReady = (IFrameAPI) => {
+    IFrameAPI.createController(
+      embedHost,
+      { uri: `spotify:playlist:${PLAYLIST_ID}`, width: "100%", height: EMBED_HEIGHT },
+      (controller) => {
+        controller.addListener("playback_update", (event) => {
+          const playing = event?.data ? !event.data.isPaused : false;
+          if (playing === spotifyPlaying) return;
+          spotifyPlaying = playing;
+          if (playing) audio.pause();
+          else playJazz();
+        });
+      }
+    );
+  };
+  const script = document.createElement("script");
+  script.src = "https://open.spotify.com/embed/iframe-api/v1";
+  script.async = true;
+  script.onerror = () => {
+    const frame = document.createElement("iframe");
+    frame.title = "Spotify";
+    frame.width = "100%";
+    frame.height = String(EMBED_HEIGHT);
+    frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+    frame.src = `https://open.spotify.com/embed/playlist/${PLAYLIST_ID}?utm_source=generator&theme=0`;
+    frame.style.border = "0";
+    embedHost.replaceWith(frame);
+  };
+  document.head.appendChild(script);
+};
+
+const setPanel = (open) => {
+  musicPanel.hidden = !open;
+  musicToggle.setAttribute("aria-expanded", String(open));
+  if (open) loadSpotify();
+};
+
+musicToggle.addEventListener("click", () => setPanel(musicPanel.hidden));
+$("music-close").addEventListener("click", () => setPanel(false));
 
 ["pointerdown", "keydown"].forEach((type) => {
-  window.addEventListener(type, startMusic, { once: true });
+  window.addEventListener(type, () => playJazz(), { once: true });
 });
 
 /* ---------- Presents ---------- */
@@ -412,7 +435,6 @@ document.querySelectorAll(".present").forEach((present) => {
 giftDialog.addEventListener("close", () => {
   document.querySelectorAll(".present.is-open").forEach((p) => p.classList.remove("is-open"));
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-  $("presents").classList.add("was-opened");
 });
 
 /* Shake the phone to open a random present */
@@ -532,8 +554,9 @@ const resize = () => {
   H = canvas.height = Math.floor(window.innerHeight * DPR);
   cx = W / 2;
   const portrait = H > W;
-  baseY = H * (portrait ? 0.58 : 0.68);
-  const topY = H * (portrait ? 0.24 : 0.13);
+  baseY = H * (portrait ? 0.68 : 0.72);
+  // in portrait, leave room for the countdown above the star
+  const topY = portrait ? Math.max(H * 0.22, 185 * DPR) : H * 0.11;
   treeH = baseY - topY;
   R = Math.min(treeH * 0.4, W * 0.4);
   D = treeH * 2.6;
