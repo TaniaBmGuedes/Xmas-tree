@@ -64,25 +64,112 @@ const GIFTS = {
     "As rabanadas comidas de pé não contam como calorias. Palavra do Pai Natal.",
     "Vale uma sesta depois do almoço de Natal sem ninguém te acordar. 😴",
     "O que disse o boneco de neve ao outro? «Cheira-me a cenoura.» ❄️",
+    "Porque é que as árvores de Natal gostam do passado? Porque o presente está debaixo delas.",
+    "Porque é que a árvore de Natal não sabe tricotar? Deixa sempre cair as agulhas.",
+    "O Pai Natal viu o teu histórico de pesquisas. Está tudo bem. Mais ou menos.",
+    "Vale um «não» educado ao terceiro prato de bacalhau. Usa só em emergências.",
+    "Os duendes pediram aumento. Este ano os presentes vêm com IVA.",
+    "Desbloqueaste: escolher a música no carro durante a viagem toda. 🎶",
+    "O teu pijama de Natal está oficialmente aprovado para usar até fevereiro.",
+    "Vale um abraço extra-longo, válido o ano inteiro. 🤗",
+    "Aviso: o tio vai contar a mesma piada do ano passado. Ri-te na mesma.",
+    "O Pai Natal só trabalha um dia por ano e mesmo assim chega atrasado. Inspira-te.",
+    "Este presente vale 10 minutos de silêncio absoluto na sala. Boa sorte.",
+    "Ganhaste um passe VIP para a última rabanada. Corre.",
+    "O Pai Natal desce pela chaminé porque o elevador estava avariado. Outra vez.",
+    "Desbloqueaste o direito de abrir os presentes primeiro. Os primos que esperem.",
+    "Este cupão anula uma pergunta incómoda à mesa. Escolhe bem o momento.",
+    "A avó diz que estás mais magro. Aproveita e repete a sobremesa.",
+    "Vale uma manhã de 26 de dezembro sem despertador. ⏰",
+    "O GPS das renas avariou. Se o teu presente for parar ao vizinho, já sabes porquê.",
+    "Parabéns! És oficialmente a pessoa mais simpática deste ecrã. 🏆",
+    "Este presente traz uma garantia de 0 anos e 0 meses. Aproveita enquanto dura.",
+    "O Pai Natal mandou dizer que as tuas cartas vinham cheias de erros ortográficos.",
+    "Vale um lugar no sofá ao pé da lareira. Sem negociação.",
+    "Se ninguém te viu comer o chocolate do calendário do advento, não aconteceu.",
+    "Desbloqueaste a capacidade de embrulhar presentes sem gastar meio rolo de fita-cola. (Mentira.)",
+    "O Pai Natal usa fato vermelho para disfarçar as nódoas de vinho. Truque profissional.",
+    "Vale um «fui eu que fiz» numa sobremesa comprada na pastelaria. O segredo morre contigo.",
+    "Porque é que o Pai Natal é bom em karaté? Porque tem cinto preto. 🥋",
+    "As renas votaram: és a pessoa preferida delas. O Rudolfo absteve-se.",
+    "Ganhaste um bilhete para a maratona de filmes de Natal. Pipocas não incluídas. 🍿",
+    "Atenção: este presente explode de alegria em 3, 2, 1… 🎉",
+    "O Pai Natal está de dieta. Este ano só aceita bolachas integrais.",
+    "Vale uma desculpa para fugir mais cedo do jantar de Natal da empresa.",
+    "Os duendes estão em teletrabalho. Por isso é que este presente demorou.",
+    "Desbloqueaste a habilidade secreta de desembaraçar as luzes de Natal à primeira. (Lenda.)",
+    "Este presente vem com um elogio grátis: estás com ótimo aspeto hoje. ✨",
+    "Natal é quando um homem quiser… mas o bolo-rei é só agora. Aproveita.",
+    "O teu presente verdadeiro está escondido atrás do sofá. Ou não. Vai ver.",
+    "Vale um pedido: escolhes o filme de hoje à noite.",
+    "O Pai Natal pediu para não comeres as bolachas dele. Ignora-o.",
+    "Porque é que o Pai Natal tem um jardim? Para fazer ho-ho-hortas. 🥕",
+    "Ganhaste uma dose extra de paciência para a reunião de família. Vais precisar.",
+    "As luzes da árvore estão ligadas ao teu humor. Sorri para ver se brilham mais. 😄",
+    "O duende responsável pelo teu presente foi de férias. Volta em janeiro.",
+    "Vale um mergulho na caixa dos chocolates. Sem testemunhas.",
+    "Curiosidade: o Pai Natal também perde as chaves do trenó. Todos os anos.",
+    "Este cupão troca uma meia por um chocolate. Negoceia com quem quiseres.",
+    "Desbloqueaste: dormir até ao meio-dia no dia 25 sem culpa.",
+    "O Pai Natal confirmou: estás na lista dos bem-comportados. Por um triz.",
+    "Vale uma vitória garantida no próximo jogo de tabuleiro. Ninguém precisa de saber. 🎲",
+    "A rena Dançarina anda a ter aulas de kizomba. Os ensaios são à noite.",
+    "Este presente é um abraço embrulhado. Desembrulha com cuidado. 💛",
+    "O peru de Natal pediu asilo político. Vamos comer bacalhau.",
+    "Ganhaste o direito de não partilhar o teu último bombom. Lei de Natal, artigo 1.º.",
+    "Os duendes estão a fazer horas extra porque alguém pediu uma consola em junho.",
+    "Vale uma ida à cozinha às 3 da manhã para assaltar o frigorífico. 🌙",
+    "O Pai Natal veste vermelho porque o verde já estava ocupado pela árvore.",
+    "Desbloqueaste a coragem de provar o licor caseiro do tio. Boa sorte.",
+    "Porque é que o Pai Natal não precisa de redes sociais? Já sabe quem se portou mal.",
+    "Este presente traz sorte a dobrar: uma para ti e outra para quem te mandou isto.",
+    "Vale um passeio para ver as luzes de Natal da cidade. Leva cachecol. 🧣",
+    "O teu signo diz que este Natal vais comer demasiado. Os astros não mentem.",
+    "As renas fizeram uma lista de quem lhes deixa cenouras. Estás em primeiro.",
+    "Ganhaste um minuto de fama: grita «Feliz Natal!» e toda a gente vai olhar para ti.",
+    "Vale um «adorei!» convincente quando abrires mais um par de meias.",
+    "O Pai Natal tentou entrar pela chaminé, mas tens aquecimento central. Deixou isto à porta.",
+    "Desbloqueaste a receita secreta das filhós da avó. Ela vai negar que existe.",
+    "Este presente dá-te o poder de escolher quem lava a loiça. Usa-o com responsabilidade.",
+    "Vale uma tarde de sofá, manta e filmes de Natal.",
+    "Que o café esteja quente e o Wi-Fi forte este Natal. ☕",
+    "Que o bacalhau seja bom e as rabanadas sejam muitas.",
+    "Meias quentes, bebidas quentes, pessoas queridas. É esse o plano.",
+    "Qual é o doce preferido do Pai Natal? O bolo-rei, claro, que é da realeza. 👑",
+    "O Pai Natal faz milhões de entregas numa noite sem se queixar. Tu consegues pôr a mesa.",
+    "Desbloqueaste: um dia inteiro de pijama sem ninguém comentar.",
+    "Vale um elogio sincero ao arroz da sogra. Mesmo que esteja empapado.",
+    "O teu presente foi embrulhado por um duende estagiário. Desculpa a fita-cola.",
+    "Ganhaste um ano novo cheio de coisas boas. Entrega a partir de 1 de janeiro. 🎆",
+    "O Pai Natal pergunta se ainda tens o presente do ano passado na caixa. Tens, não tens?",
+    "Vale um brinde com espumante a meio da tarde. Porque é Natal. 🥂",
+    "As bolas da árvore apostaram qual cai primeiro este ano. As fichas estão na vermelha.",
+    "Este presente vem com banda sonora. Experimenta cantarolar «Let it snow». 🎶",
+    "Desbloqueaste a melhor cadeira da mesa: a que fica longe do tio das perguntas.",
+    "O boneco de neve mandou dizer que está com calor. Abre a janela.",
+    "Vale uma guerra de almofadas. Ganha quem se render primeiro aos chocolates.",
+    "Porque é que o Pai Natal se ri tanto? Porque não é ele que paga a conta da luz.",
+    "Se o presente não servir, a culpa é das renas. Elas é que tiraram as medidas.",
+    "O melhor presente és tu. Pronto, já está, foi lamechas. Feliz Natal! 💛",
   ],
 };
 
 const UI = {
   pt: {
-    chooseLang: "Escolher língua", hits: "Êxitos de Natal", musicNote: "Toca em qualquer sítio para começar",
+    chooseLang: "Escolher língua", musicNote: "Toca em qualquer sítio para começar",
     clear: "Limpar as minhas", decorate: "✚ Decorar", done: "✓ Feito",
-    hint: "Toca na árvore para pendurar uma bola", classics: "Clássicos", close: "Fechar", 
+    hint: "Toca na árvore para pendurar uma bola", close: "Fechar", 
     lightsPrefix: "Luzes",
     openPresent: "Abrir presente",
     presentHint: "🎁 Clica num presente para o abrir",
     presentHintTouch: "🎁 Agita o telemóvel ou toca num presente",
-    story0: "Desliza para montar a árvore", story1: "Primeiro, os ramos…", story2: "depois, a fita dourada",
+    story0: "Faz scroll para montar a árvore", story1: "Primeiro, os ramos…", story2: "depois, a fita dourada",
     story3: "as bolas, uma a uma", story4: "as luzes…", story5: "e, por fim, a estrela ✨",
   },
   en: {
-    chooseLang: "Choose language", hits: "Christmas Hits", musicNote: "Tap anywhere to start",
+    chooseLang: "Choose language", musicNote: "Tap anywhere to start",
     clear: "Clear mine", decorate: "✚ Decorate", done: "✓ Done",
-    hint: "Tap the tree to hang a bauble", classics: "Classics", close: "Close", 
+    hint: "Tap the tree to hang a bauble", close: "Close", 
     lightsPrefix: "Lights",
     openPresent: "Open present",
     presentHint: "🎁 Click a present to open it",
@@ -219,12 +306,12 @@ setInterval(tickCountdown, 1000);
 
 /* ---------- Music (Spotify embed, always on) ---------- */
 
-const musicPanel = $("music-panel");
 const musicNote = $("music-note");
 const embedHost = $("spotify-embed");
-const playlistUri = (id) => `spotify:playlist:${id}`;
-const playlistSrc = (id) => `https://open.spotify.com/embed/playlist/${id}?utm_source=generator&theme=0`;
-const firstPlaylist = musicPanel.querySelector('.tab[aria-selected="true"]').dataset.playlist;
+// Dean Martin – "Let It Snow! Let It Snow! Let It Snow!" (The Dean Martin Christmas Album, 1966)
+const TRACK_ID = "1dQPM6NTmRjDHFiXQpwEOi";
+const TRACK_URI = `spotify:track:${TRACK_ID}`;
+const TRACK_SRC = `https://open.spotify.com/embed/track/${TRACK_ID}?utm_source=generator&theme=0`;
 const EMBED_HEIGHT = window.matchMedia("(max-width: 700px)").matches ? 80 : 152;
 
 let spotifyController = null;
@@ -239,12 +326,25 @@ const startMusic = () => {
 window.onSpotifyIframeApiReady = (IFrameAPI) => {
   IFrameAPI.createController(
     embedHost,
-    { uri: playlistUri(firstPlaylist), width: "100%", height: EMBED_HEIGHT },
+    { uri: TRACK_URI, width: "100%", height: EMBED_HEIGHT },
     (controller) => {
       spotifyController = controller;
+      let restarting = false;
       controller.addListener("playback_update", (event) => {
-        isPlaying = event?.data ? !event.data.isPaused : isPlaying;
+        const data = event?.data;
+        if (!data) return;
+        isPlaying = !data.isPaused;
         if (isPlaying) musicNote.hidden = true;
+        // loop the song: when it reaches the end, start again
+        const atEnd = data.duration > 0 && data.position >= data.duration - 600;
+        if (atEnd && wantsMusic && !restarting) {
+          restarting = true;
+          controller.seek(0);
+          controller.resume();
+          setTimeout(() => {
+            restarting = false;
+          }, 2000);
+        }
       });
       controller.addListener("ready", () => {
         if (wantsMusic) controller.play();
@@ -261,7 +361,7 @@ setTimeout(() => {
   frame.width = "100%";
   frame.height = String(EMBED_HEIGHT);
   frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-  frame.src = playlistSrc(firstPlaylist);
+  frame.src = TRACK_SRC;
   frame.style.border = "0";
   embedHost.replaceWith(frame);
 }, 6000);
@@ -270,29 +370,32 @@ setTimeout(() => {
   window.addEventListener(type, startMusic, { once: true });
 });
 
-musicPanel.querySelectorAll(".tab[data-playlist]").forEach((tab) => {
-  tab.addEventListener("click", () => {
-    musicPanel.querySelectorAll(".tab[data-playlist]").forEach((other) => {
-      other.setAttribute("aria-selected", String(other === tab));
-    });
-    if (spotifyController) {
-      spotifyController.loadUri(playlistUri(tab.dataset.playlist));
-      spotifyController.play();
-    }
-  });
-});
-
 /* ---------- Presents ---------- */
 
 const giftDialog = $("gift-dialog");
-let lastGift = -1;
+
+// Shuffle bag: every phrase appears once before any repeats (kept between visits)
+const nextGift = (key, size) => {
+  const storeKey = `gift-bag-${key}`;
+  let bag = store.get(storeKey, []);
+  if (!Array.isArray(bag) || bag.some((n) => !Number.isInteger(n) || n < 0 || n >= size)) bag = [];
+  if (!bag.length) {
+    bag = Array.from({ length: size }, (_, n) => n);
+    for (let k = bag.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [bag[k], bag[j]] = [bag[j], bag[k]];
+    }
+  }
+  const next = bag.pop();
+  store.set(storeKey, bag);
+  return next;
+};
 
 document.querySelectorAll(".present").forEach((present) => {
   present.addEventListener("click", () => {
-    const list = lang === "Feliz Natal!" ? GIFTS.pt : GIFTS.en;
-    let i = Math.floor(Math.random() * list.length);
-    if (i === lastGift) i = (i + 1) % list.length;
-    lastGift = i;
+    const key = lang === "Feliz Natal!" ? "pt" : "en";
+    const list = GIFTS[key];
+    const i = nextGift(key, list.length);
 
     present.classList.add("is-open");
     const rect = present.getBoundingClientRect();
