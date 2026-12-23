@@ -3,52 +3,118 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Merry Christmas ✨</title>
-    <meta name="theme-color" content="#04061a" />
+    <title>Merry Christmas</title>
+    <meta name="theme-color" content="#0a1f15" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@1,500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div class="sky" aria-hidden="true"></div>
-    <div class="aurora" id="aurora" aria-hidden="true"></div>
-    <canvas id="scene" aria-label="Animated glowing Christmas tree" role="img"></canvas>
-    <div class="vignette" aria-hidden="true"></div>
+    <canvas id="scene" aria-label="Animated Christmas tree" role="img"></canvas>
 
-    <main class="greeting-wrap">
-      <h1 class="greeting" aria-label="Merry Christmas!">Merry Christmas!</h1>
-      <p class="wish" id="wish">wishing you warmth, wonder &amp; light</p>
-    </main>
+    <!-- Countdown -->
+    <header class="countdown" id="countdown" aria-live="polite">
+      <p class="cd-label" id="cd-label">Christmas in</p>
+      <div class="cd-units" id="cd-units">
+        <div><b id="cd-d">0</b><small id="cd-ld">days</small></div>
+        <div><b id="cd-h">00</b><small id="cd-lh">hours</small></div>
+        <div><b id="cd-m">00</b><small id="cd-lm">min</small></div>
+        <div><b id="cd-s">00</b><small id="cd-ls">sec</small></div>
+      </div>
+      <p class="cd-today" id="cd-today" hidden></p>
+    </header>
 
-    <p class="hint" id="hint">tap anywhere for a little magic ✨</p>
-
-    <div class="controls">
-      <label class="sr-only" for="greeting-picker">Choose greeting</label>
-      <select id="greeting-picker" class="pill greeting-picker" aria-label="Choose greeting">
-        <option value="Merry Christmas!">Merry Christmas!</option>
-        <option value="Feliz Natal!">Feliz Natal!</option>
-        <option value="Feliz Navidad!">Feliz Navidad!</option>
-        <option value="Joyeux Noël!">Joyeux Noël!</option>
-        <option value="Frohe Weihnachten!">Frohe Weihnachten!</option>
+    <!-- Top bar -->
+    <nav class="topbar" aria-label="Settings">
+      <label class="sr-only" for="greeting-picker">Choose language</label>
+      <select id="greeting-picker" class="btn">
+        <option value="Merry Christmas!">English</option>
+        <option value="Feliz Natal!">Português</option>
+        <option value="Feliz Navidad!">Español</option>
+        <option value="Joyeux Noël!">Français</option>
+        <option value="Frohe Weihnachten!">Deutsch</option>
       </select>
-      <button class="pill aurora-toggle" id="aurora-toggle" type="button" aria-pressed="true">
-        <span aria-hidden="true">✦</span> Aurora on
-      </button>
-      <button class="pill sound-toggle" id="sound-toggle" type="button" aria-pressed="false">
-        <span aria-hidden="true">♪</span> Play music
-      </button>
+      <button class="btn" id="music-toggle" type="button" aria-expanded="false" aria-controls="music-panel">♪ Music</button>
+      <button class="btn btn-accent" id="card-open" type="button">✉ Send a card</button>
+    </nav>
+
+    <!-- Presents (positioned at the tree base by JS) -->
+    <div class="presents" id="presents">
+      <button class="present p-red" type="button" aria-label="Open present"><span class="lid"></span><span class="box"></span></button>
+      <button class="present p-gold" type="button" aria-label="Open present"><span class="lid"></span><span class="box"></span></button>
+      <button class="present p-green" type="button" aria-label="Open present"><span class="lid"></span><span class="box"></span></button>
     </div>
 
-    <audio
-      id="bg-audio"
-      src="assets/audio/christmas-jazz-christmas-holiday-347485.mp3"
-      preload="auto"
-      loop
-    ></audio>
+    <!-- Greeting -->
+    <main class="greeting-wrap">
+      <h1 class="greeting" id="greeting">Merry Christmas!</h1>
+      <p class="card-msg" id="card-msg" hidden></p>
+      <p class="card-from" id="card-from" hidden></p>
+    </main>
+
+    <!-- Decorating toolbar -->
+    <div class="toolbar" aria-label="Decorate the tree">
+      <div class="swatches" id="swatches" hidden>
+        <button type="button" class="swatch" data-color="red" aria-label="Red bauble" aria-pressed="true"></button>
+        <button type="button" class="swatch" data-color="gold" aria-label="Gold bauble" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-color="silver" aria-label="Silver bauble" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-color="blue" aria-label="Blue bauble" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-color="green" aria-label="Green bauble" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-color="pink" aria-label="Pink bauble" aria-pressed="false"></button>
+        <button type="button" class="btn btn-small" id="clear-ornaments">Clear mine</button>
+      </div>
+      <button class="btn" id="decorate-toggle" type="button" aria-pressed="false">✚ Decorate</button>
+      <button class="btn" id="lights-toggle" type="button">💡 Lights: warm</button>
+      <button class="btn" id="snow-toggle" type="button" aria-pressed="true">❄ Snow on</button>
+    </div>
+    <p class="decorate-hint" id="decorate-hint" hidden>Tap the tree to hang a bauble</p>
+
+    <!-- Music panel -->
+    <section class="music-panel" id="music-panel" hidden aria-label="Christmas music">
+      <div class="music-tabs" role="tablist">
+        <button type="button" role="tab" class="tab" aria-selected="true" data-playlist="37i9dQZF1DX0Yxoavh5qJV">Christmas Hits</button>
+        <button type="button" role="tab" class="tab" aria-selected="false" data-playlist="37i9dQZF1DX6R7QUWePReA">Classics</button>
+        <button type="button" class="tab tab-close" id="music-close" aria-label="Close music">✕</button>
+      </div>
+      <iframe
+        id="spotify"
+        title="Spotify playlist"
+        width="100%"
+        height="152"
+        frameborder="0"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"
+      ></iframe>
+    </section>
+
+    <!-- Present message -->
+    <dialog class="sheet" id="gift-dialog">
+      <p class="gift-emoji" aria-hidden="true">🎁</p>
+      <p class="gift-text" id="gift-text"></p>
+      <form method="dialog"><button class="btn btn-accent" value="close">Close</button></form>
+    </dialog>
+
+    <!-- Card builder -->
+    <dialog class="sheet" id="card-dialog">
+      <form id="card-form" method="dialog">
+        <h2>Make a Christmas card</h2>
+        <label>To <input name="to" maxlength="30" placeholder="Ana" autocomplete="off" /></label>
+        <label>Message <textarea name="msg" maxlength="160" rows="3" placeholder="Have a cosy Christmas!"></textarea></label>
+        <label>From <input name="from" maxlength="30" placeholder="Tânia" autocomplete="off" /></label>
+        <div class="card-link" id="card-link" hidden>
+          <input id="card-url" readonly aria-label="Card link" />
+          <button class="btn btn-small" type="button" id="card-copy">Copy</button>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn" value="cancel" formnovalidate>Close</button>
+          <button class="btn btn-accent" type="button" id="card-create">Create link</button>
+        </div>
+      </form>
+    </dialog>
 
     <script src="./script.js"></script>
   </body>
