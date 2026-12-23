@@ -190,6 +190,8 @@ const greetingEl = $("greeting");
 const picker = $("greeting-picker");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isSmall = Math.min(window.innerWidth, window.innerHeight) < 600;
+// same query as the phone block in style.css (matches upright and sideways)
+const isPhone = window.matchMedia("(max-width: 700px), (max-height: 500px) and (pointer: coarse)").matches;
 const isTouch = window.matchMedia("(pointer: coarse)").matches;
 
 const store = {
@@ -302,6 +304,7 @@ picker.addEventListener("change", () => {
   store.set("greeting-choice", lang);
   renderGreeting();
   renderLabels();
+  resize();
 });
 
 setInterval(tickCountdown, 1000);
@@ -316,8 +319,8 @@ const musicPanel = $("music-panel");
 const bgToggle = $("bg-toggle");
 const embedHost = $("spotify-embed");
 const PLAYLIST_ID = "37i9dQZF1DX0Yxoavh5qJV";
-// compact player on phones so it does not cover the tree
-const EMBED_HEIGHT = window.matchMedia("(max-width: 700px)").matches ? 80 : 352;
+// compact player on phones (always visible, scaled down in CSS)
+const EMBED_HEIGHT = isPhone ? 80 : 352;
 let jazzOn = store.get("xmas-music", true) !== false;
 let spotifyPlaying = false;
 let spotifyLoaded = false;
@@ -334,9 +337,14 @@ const playJazz = async () => {
 const updateBgToggle = () => {
   bgToggle.textContent = jazzOn ? ui().jazzOn : ui().jazzOff;
   bgToggle.setAttribute("aria-pressed", String(jazzOn));
+  if (isPhone) {
+    musicToggle.setAttribute("aria-pressed", String(jazzOn));
+    musicToggle.setAttribute("aria-label", bgToggle.textContent);
+  }
 };
 
 audio.volume = 0.7;
+if (!isPhone) audio.preload = "auto"; // phones only download it when it plays
 
 bgToggle.addEventListener("click", () => {
   jazzOn = !jazzOn;
@@ -386,7 +394,16 @@ const setPanel = (open) => {
   if (open) loadSpotify();
 };
 
-musicToggle.addEventListener("click", () => setPanel(musicPanel.hidden));
+if (isPhone) {
+  // the mini player stays on screen, so ♪ just turns the background jazz on and off
+  musicToggle.removeAttribute("aria-expanded");
+  musicToggle.removeAttribute("aria-controls");
+  musicPanel.hidden = false;
+  musicToggle.addEventListener("click", () => bgToggle.click());
+  window.addEventListener("load", () => setTimeout(loadSpotify, 600));
+} else {
+  musicToggle.addEventListener("click", () => setPanel(musicPanel.hidden));
+}
 $("music-close").addEventListener("click", () => setPanel(false));
 
 ["pointerdown", "keydown"].forEach((type) => {
@@ -501,21 +518,19 @@ const BUILT_AT = 0.93;
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 window.scrollTo(0, 0);
 
+let scrollMax = 0; // measured in resize(): reading it every frame forces a layout
 const scrollTarget = () => {
   if (reducedMotion) return 1;
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  return max > 0 ? clamp(window.scrollY / max, 0, 1) : 1;
+  return scrollMax > 0 ? clamp(window.scrollY / scrollMax, 0, 1) : 1;
 };
 
 const storyLines = Array.from(document.querySelectorAll(".story-line"));
-const buildFill = document.getElementById("build-fill");
 let wasBuilt = false;
 const updateStoryUI = () => {
   for (const line of storyLines) {
     const on = build > Number(line.dataset.from) && build <= Number(line.dataset.to);
     line.classList.toggle("is-on", on);
   }
-  if (buildFill) buildFill.style.transform = `scaleY(${build})`;
   const isBuilt = build >= BUILT_AT;
   if (isBuilt !== wasBuilt) {
     wasBuilt = isBuilt;
@@ -547,23 +562,48 @@ let R = 0;
 let D = 0;
 
 const presentsEl = $("presents");
+let groundSprite = null;
+let needleScale = 1;
 
 const resize = () => {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = Math.min(window.devicePixelRatio || 1, isSmall ? 1.5 : 2);
   W = canvas.width = Math.floor(window.innerWidth * DPR);
   H = canvas.height = Math.floor(window.innerHeight * DPR);
   cx = W / 2;
   const portrait = H > W;
   baseY = H * (portrait ? 0.68 : 0.72);
-  // in portrait, leave room for the countdown above the star
-  const topY = portrait ? Math.max(H * 0.22, 185 * DPR) : H * 0.11;
-  treeH = baseY - topY;
-  R = Math.min(treeH * 0.4, W * 0.4);
+  treeH = baseY - H * (portrait ? 0.22 : 0.11);
+  if (isPhone && portrait) {
+    // fill exactly the free space between the top of the screen and the greeting
+    const countdownEl = $("countdown");
+    const topbarEl = document.querySelector(".topbar");
+    const free0 = (countdownEl.offsetTop + countdownEl.offsetHeight + 8) * DPR;
+    const free1 = (document.querySelector(".greeting-wrap").offsetTop - $("present-hint").offsetHeight - 26) * DPR;
+    // the star rises 10% above the tree and the presents sit 7% below it
+    const below = (free1 - free0) / 1.17;
+    // it can also rise between the countdown and the buttons, if the star fits in that gap
+    const gap = Math.min(cx / DPR - countdownEl.offsetLeft - countdownEl.offsetWidth, topbarEl.offsetLeft - cx / DPR) - 4;
+    const between = Math.min((free1 - (countdownEl.offsetTop - 4) * DPR) / 1.17, (gap * DPR) / 0.075);
+    treeH = Math.min(Math.max(below, between), W * 1.32);
+    needleScale = Math.max(1, treeH / DPR / 330);
+    baseY = free1 - treeH * 0.07;
+  }
+  if (isPhone && !portrait) {
+    // sideways: the tree takes the full height, texts and player sit on the left
+    treeH = (H - 22 * DPR) / 1.17;
+    baseY = H - 8 * DPR - treeH * 0.07;
+    needleScale = 1;
+  }
+  R = isPhone ? Math.min(treeH * 0.45, W * 0.43) : Math.min(treeH * 0.4, W * 0.4);
+  if (isPhone && !portrait) R = Math.min(R, (cx - (musicPanel.offsetLeft + musicPanel.offsetWidth) * DPR) / 1.15);
   D = treeH * 2.6;
   presentsEl.style.top = `${(baseY + treeH * 0.07) / DPR}px`;
+  scrollMax = document.documentElement.scrollHeight - window.innerHeight;
+  groundSprite = null;
 };
 window.addEventListener("resize", resize);
 resize();
+document.fonts?.ready.then(resize);
 
 /* ---------- Sprites ---------- */
 
@@ -623,6 +663,20 @@ const BAUBLES = Object.fromEntries(
   Object.entries(BAUBLE_COLORS).map(([name, cols]) => [name, makeBauble(cols)])
 );
 
+// light bulb: coloured dot with a white centre
+const makeCore = (color) => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 24;
+  const g = c.getContext("2d");
+  for (const [fill, r] of [[color, 11], ["#ffffff", 5]]) {
+    g.fillStyle = fill;
+    g.beginPath();
+    g.arc(12, 12, r, 0, Math.PI * 2);
+    g.fill();
+  }
+  return c;
+};
+
 const LIGHT_MODES = {
   warm: [[255, 214, 150]],
   multi: [[255, 70, 70], [60, 220, 110], [80, 150, 255], [255, 190, 60], [255, 120, 200]],
@@ -632,7 +686,7 @@ const LIGHT_MODES = {
 const LIGHT_ORDER = ["warm", "multi", "redgold", "cool"];
 const LIGHT_GLOWS = {};
 for (const [mode, cols] of Object.entries(LIGHT_MODES)) {
-  LIGHT_GLOWS[mode] = cols.map((c) => ({ glow: makeGlow(c), core: `rgb(${c.map((v) => Math.min(255, v + 40)).join(",")})` }));
+  LIGHT_GLOWS[mode] = cols.map((c) => ({ glow: makeGlow(c), core: makeCore(`rgb(${c.map((v) => Math.min(255, v + 40)).join(",")})`) }));
 }
 const SPARK = {
   gold: makeGlow([255, 205, 110]),
@@ -651,7 +705,7 @@ const profile = (h) => {
 
 const NEEDLE_SHADES = ["#0b2a18", "#0f3520", "#134127", "#18502f", "#1e6038", "#277243", "#33874f"];
 const needles = [];
-const needleCount = Math.round((isSmall ? 1700 : 3000) * (reducedMotion ? 0.7 : 1));
+const needleCount = Math.round((isSmall ? 2100 : 3000) * (reducedMotion ? 0.7 : 1));
 for (let i = 0; i < needleCount; i++) {
   const h = 1 - Math.sqrt(Math.random());
   needles.push({
@@ -943,11 +997,14 @@ canvas.addEventListener("pointercancel", () => {
 
 const passNeedles = [NEEDLE_SHADES.map(() => []), NEEDLE_SHADES.map(() => [])];
 const passDeco = [[], []];
+const passLights = [[], []];
 
 const buildPasses = (time, st) => {
   for (const pass of passNeedles) for (const list of pass) list.length = 0;
   passDeco[0].length = 0;
   passDeco[1].length = 0;
+  passLights[0].length = 0;
+  passLights[1].length = 0;
   const reveal = st.branches * 1.05;
 
   for (const n of needles) {
@@ -961,7 +1018,7 @@ const buildPasses = (time, st) => {
     const depth = clamp((R - P.z) / (2 * R), 0, 1); // 1 = nearest
     const light = 0.25 + depth * 0.75 * (0.6 + 0.4 * n.rf);
     const shade = clamp(Math.round(light * (NEEDLE_SHADES.length - 1) + n.tone), 0, NEEDLE_SHADES.length - 1);
-    const len = n.len * DPR * P.s * grow;
+    const len = n.len * DPR * P.s * grow * needleScale;
     passNeedles[front][shade].push(P.x, P.y, P.x + ca * len, P.y + len * 0.55);
   }
 
@@ -1007,12 +1064,10 @@ const buildPasses = (time, st) => {
     const on = clamp((st.lights * 1.25 - b.h) * 6, 0, 1);
     const level = lerp(pattern(prevProg, b), pattern(prog, b), blend);
     const tw = on * (level + flash * 0.6);
-    passDeco[P.z <= 0 ? 1 : 0].push({
-      type: 2,
+    passLights[P.z <= 0 ? 1 : 0].push({
       x: P.x,
       y: P.y,
       s: P.s,
-      z: P.z,
       tw,
       g: glows[b.colorIndex % glows.length],
     });
@@ -1065,26 +1120,23 @@ const drawDeco = (front) => {
         ctx.drawImage(SPARK.white, d.x - size * 0.17 - gs / 2, d.y - size * 0.2 - gs / 2, gs, gs);
         ctx.globalCompositeOperation = "source-over";
       }
-    } else {
-      const lightDim = front ? 1 : 0.7;
-      const g = 30 * DPR * d.s * (0.75 + d.tw * 0.5);
-      ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = Math.min(1, d.tw * lightDim);
-      ctx.drawImage(d.g.glow, d.x - g / 2, d.y - g / 2, g, g);
-      ctx.globalAlpha = Math.min(1, d.tw * lightDim * 0.8);
-      ctx.drawImage(d.g.glow, d.x - g / 5, d.y - g / 5, g / 2.5, g / 2.5);
-      ctx.globalCompositeOperation = "source-over";
-      ctx.globalAlpha = lightDim * (0.35 + 0.65 * Math.min(1, d.tw));
-      ctx.fillStyle = d.g.core;
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, 2.3 * DPR * d.s, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,0.9)";
-      ctx.globalAlpha = lightDim * Math.min(1, d.tw);
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, 1 * DPR * d.s, 0, Math.PI * 2);
-      ctx.fill();
     }
+  }
+
+  // lights in two batches (glow, then bulb): switching blend mode per light is slow on phones
+  const lights = passLights[front];
+  const lightDim = front ? 1 : 0.7;
+  ctx.globalCompositeOperation = "lighter";
+  for (const d of lights) {
+    const g = 30 * DPR * d.s * (0.75 + d.tw * 0.5);
+    ctx.globalAlpha = Math.min(1, d.tw * lightDim);
+    ctx.drawImage(d.g.glow, d.x - g / 2, d.y - g / 2, g, g);
+  }
+  ctx.globalCompositeOperation = "source-over";
+  for (const d of lights) {
+    const c = 5 * DPR * d.s;
+    ctx.globalAlpha = lightDim * (0.35 + 0.65 * Math.min(1, d.tw));
+    ctx.drawImage(d.g.core, d.x - c / 2, d.y - c / 2, c, c);
   }
   ctx.globalAlpha = 1;
 };
@@ -1104,7 +1156,7 @@ const drawTrunk = (progress) => {
   ctx.globalAlpha = 1;
 };
 
-const drawGround = () => {
+const paintGround = (ctx) => {
   const gy = baseY + treeH * 0.07;
   ctx.save();
   ctx.translate(cx, gy);
@@ -1126,6 +1178,17 @@ const drawGround = () => {
   warm.addColorStop(1, "rgba(255,190,110,0)");
   ctx.fillStyle = warm;
   ctx.fillRect(cx - R * 1.4, gy - R * 1.4, R * 2.8, R * 2.8);
+};
+
+// the ground never changes, so paint it once per size and reuse it
+const drawGround = () => {
+  if (!groundSprite) {
+    groundSprite = document.createElement("canvas");
+    groundSprite.width = W;
+    groundSprite.height = H;
+    paintGround(groundSprite.getContext("2d"));
+  }
+  ctx.drawImage(groundSprite, 0, 0);
 };
 
 const drawSky = (secs) => {
@@ -1480,7 +1543,7 @@ const frame = (now) => {
   sceneSecs = secs;
 
   prevBuild = build;
-  build += (scrollTarget() - build) * Math.min(1, dt * 5);
+  build += (scrollTarget() - build) * Math.min(1, dt * 8);
   if (Math.abs(scrollTarget() - build) < 0.0005) build = scrollTarget();
   const st = STAGES();
   updateStoryUI();

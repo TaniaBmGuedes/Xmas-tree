@@ -31,7 +31,6 @@ html {
 
 body {
   min-height: 100dvh;
-  overflow-x: hidden;
   font-family: "Inter", system-ui, sans-serif;
 }
 
@@ -111,35 +110,6 @@ body.decorating #scene {
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(10px); }
-}
-
-.build-bar {
-  position: fixed;
-  z-index: 12;
-  right: 0.6rem;
-  top: 50%;
-  width: 3px;
-  height: 30vh;
-  transform: translateY(-50%);
-  border-radius: 3px;
-  background: rgba(246, 239, 226, 0.15);
-  overflow: hidden;
-  transition: opacity 0.6s ease;
-}
-
-.build-bar span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 100%;
-  background: linear-gradient(180deg, var(--gold), var(--red));
-  transform-origin: top;
-  transform: scaleY(0);
-}
-
-body.built .build-bar {
-  opacity: 0;
 }
 
 /* elements that only appear once the tree is built */
@@ -688,77 +658,245 @@ select.btn option {
 
 /* ---------- Small screens ---------- */
 
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  :root {
+    --edge: calc(env(safe-area-inset-bottom, 0px) + 0.6rem);
+    --player: 60px;
+    --above-player: calc(var(--edge) + var(--player) + 0.6rem);
+  }
+
+  .scroll-space {
+    height: 420vh;
+  }
+
+  /* blurring what is behind each button on every frame is very slow on phones */
+  .btn,
+  .music-panel {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
   .btn {
     font-size: 0.85rem;
     padding: 0.6em 0.85em;
+    background-color: rgba(16, 52, 35, 0.9);
+  }
+
+  .btn[aria-pressed="true"] {
+    background-color: var(--gold);
+  }
+
+  .btn-icon {
+    padding: 0;
+  }
+
+  .topbar .btn {
+    height: 2.5rem;
+    font-size: 0.78rem;
+  }
+
+  .topbar select {
+    padding: 0 1.8em 0 0.7em;
+  }
+
+  .topbar .btn-icon {
+    width: 2.5rem;
+    font-size: 1rem;
+  }
+
+  .present .box {
+    animation: none;
   }
 
   .topbar {
-    left: 1rem;
-    justify-content: flex-end;
+    right: 0.75rem;
+    gap: 0.35rem;
   }
 
   .countdown {
-    top: calc(max(1rem, env(safe-area-inset-top, 0px) + 0.75rem) + 3.2rem);
-    left: 50%;
-    transform: translateX(-50%);
-    text-align: center;
+    left: 0.75rem;
+  }
+
+  .cd-label {
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+  }
+
+  .cd-units {
+    gap: 0.6rem;
   }
 
   .cd-units b,
   .cd-today {
-    font-size: 1.35rem;
+    font-size: 1.25rem;
   }
 
-  .cd-units {
-    justify-content: center;
+  .story {
+    bottom: calc(var(--above-player) + 0.8rem);
+  }
+
+  .story-line {
+    padding: 0 1.25rem;
+    filter: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  /* wait for the last scroll line to fade before showing the greeting */
+  body.built .greeting-wrap,
+  body.built .presents,
+  body.built .toolbar {
+    transition-delay: 0.35s;
   }
 
   .greeting-wrap {
-    bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px) + 0.75rem) + 3.8rem);
+    bottom: calc(var(--above-player) + 3.1rem);
   }
 
   .greeting {
-    font-size: clamp(1.9rem, 1.2rem + 4vw, 2.6rem);
+    font-size: clamp(1.8rem, 1.1rem + 4vw, 2.4rem);
   }
 
   .toolbar {
     left: 0.75rem;
     right: 0.75rem;
+    bottom: var(--above-player);
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
   }
 
+  .toolbar > .btn {
+    min-height: 2.5rem;
+  }
+
   .swatches {
     order: -1;
-    width: 100%;
     justify-content: center;
     flex-wrap: wrap;
   }
 
-  .story-line {
-    padding: 0 1.25rem;
+  /* the colour picker takes the place of the greeting while decorating */
+  body.decorating .greeting-wrap,
+  body.decorating .present-hint {
+    visibility: hidden;
   }
 
-  /* sits over the top bar and countdown, so the star stays visible */
+  .decorate-hint {
+    top: auto;
+    bottom: calc(var(--above-player) + 6.7rem);
+    width: max-content;
+    max-width: calc(100vw - 1.5rem);
+  }
+
+  /* mini Spotify player, always at the bottom */
   .music-panel {
-    top: max(1rem, env(safe-area-inset-top, 0px) + 0.75rem);
-    width: min(300px, calc(100vw - 2rem));
-    padding: 0.35rem;
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: var(--edge);
+    width: min(330px, calc(100vw - 1.5rem));
+    height: var(--player);
+    margin-left: calc(min(330px, 100vw - 1.5rem) / -2);
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: none;
+    animation: none;
   }
 
   .music-head {
-    margin-bottom: 0.35rem;
+    display: none;
+  }
+
+  /* 80px is Spotify's smallest player: shrink it to 75% */
+  .music-panel iframe {
+    width: 133.34%;
+    height: 80px;
+    transform: scale(0.75);
+    transform-origin: 0 0;
+  }
+}
+
+@media (max-width: 359px) {
+  .decorate-hint {
+    bottom: calc(var(--above-player) + 9.3rem);
+  }
+}
+
+/* phone held sideways: tree in the middle, texts and player on the left, buttons on the right */
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  :root {
+    --side: max(0.75rem, env(safe-area-inset-left, 0px));
+    --column: 200px;
+    --player: 52px;
+  }
+
+  .countdown {
+    left: var(--side);
+  }
+
+  .topbar {
+    right: max(0.75rem, env(safe-area-inset-right, 0px));
+  }
+
+  .music-panel {
+    left: var(--side);
+    width: var(--column);
+    margin-left: 0;
+  }
+
+  /* Spotify needs about 300px or it crops the play button */
+  .music-panel iframe {
+    width: 153.9%;
+    transform: scale(0.65);
+  }
+
+  .story,
+  .greeting-wrap,
+  .decorate-hint {
+    left: var(--side);
+    right: auto;
+    bottom: var(--above-player);
+    width: var(--column);
+    transform: none;
+    text-align: left;
+  }
+
+  .story-line {
+    padding: 0;
+    font-size: 1.35rem;
+  }
+
+  .greeting {
+    font-size: 1.7rem;
+  }
+
+  .present-hint {
+    display: none;
+  }
+
+  .decorate-hint {
+    border-radius: 12px;
+  }
+
+  .toolbar {
+    left: auto;
+    right: max(0.75rem, env(safe-area-inset-right, 0px));
+    bottom: var(--edge);
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .swatches {
+    max-width: 150px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .scroll-space,
-  .story,
-  .build-bar {
+  .story {
     display: none;
   }
 }
