@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-PT">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Merry Christmas</title>
+    <title>Feliz Natal!</title>
     <meta name="theme-color" content="#0a1f15" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,108 +14,92 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <canvas id="scene" aria-label="Animated Christmas tree" role="img"></canvas>
+    <div class="bg" aria-hidden="true"></div>
+    <canvas id="scene" aria-label="Árvore de Natal animada" role="img"></canvas>
+
+    <!-- Scroll story -->
+    <div class="story" id="story" aria-live="polite">
+      <p class="story-line" data-from="-1" data-to="0.06"><span data-i18n="story0">Desliza para montar a árvore</span><span class="story-arrow" aria-hidden="true">↓</span></p>
+      <p class="story-line" data-from="0.06" data-to="0.39" data-i18n="story1">Primeiro, os ramos…</p>
+      <p class="story-line" data-from="0.39" data-to="0.54" data-i18n="story2">depois, a fita dourada</p>
+      <p class="story-line" data-from="0.54" data-to="0.70" data-i18n="story3">as bolas, uma a uma</p>
+      <p class="story-line" data-from="0.70" data-to="0.84" data-i18n="story4">as luzes…</p>
+      <p class="story-line" data-from="0.84" data-to="0.93" data-i18n="story5">e, por fim, a estrela ✨</p>
+    </div>
+    <div class="build-bar" aria-hidden="true"><span id="build-fill"></span></div>
+    <div class="scroll-space" aria-hidden="true"></div>
 
     <!-- Countdown -->
     <header class="countdown" id="countdown" aria-live="polite">
-      <p class="cd-label" id="cd-label">Christmas in</p>
+      <p class="cd-label" id="cd-label">Faltam para o Natal</p>
       <div class="cd-units" id="cd-units">
-        <div><b id="cd-d">0</b><small id="cd-ld">days</small></div>
-        <div><b id="cd-h">00</b><small id="cd-lh">hours</small></div>
+        <div><b id="cd-d">0</b><small id="cd-ld">dias</small></div>
+        <div><b id="cd-h">00</b><small id="cd-lh">horas</small></div>
         <div><b id="cd-m">00</b><small id="cd-lm">min</small></div>
-        <div><b id="cd-s">00</b><small id="cd-ls">sec</small></div>
+        <div><b id="cd-s">00</b><small id="cd-ls">seg</small></div>
       </div>
       <p class="cd-today" id="cd-today" hidden></p>
     </header>
 
     <!-- Top bar -->
-    <nav class="topbar" aria-label="Settings">
-      <label class="sr-only" for="greeting-picker">Choose language</label>
+    <nav class="topbar" aria-label="Definições">
+      <label class="sr-only" for="greeting-picker" data-i18n="chooseLang">Escolher língua</label>
       <select id="greeting-picker" class="btn">
-        <option value="Merry Christmas!">English</option>
         <option value="Feliz Natal!">Português</option>
+        <option value="Merry Christmas!">English</option>
         <option value="Feliz Navidad!">Español</option>
         <option value="Joyeux Noël!">Français</option>
         <option value="Frohe Weihnachten!">Deutsch</option>
       </select>
-      <button class="btn" id="music-toggle" type="button" aria-expanded="false" aria-controls="music-panel">♪ Music</button>
-      <button class="btn btn-accent" id="card-open" type="button">✉ Send a card</button>
     </nav>
 
     <!-- Presents (positioned at the tree base by JS) -->
     <div class="presents" id="presents">
-      <button class="present p-red" type="button" aria-label="Open present"><span class="lid"></span><span class="box"></span></button>
-      <button class="present p-gold" type="button" aria-label="Open present"><span class="lid"></span><span class="box"></span></button>
-      <button class="present p-green" type="button" aria-label="Open present"><span class="lid"></span><span class="box"></span></button>
+      <button class="present p-red" type="button" aria-label="Abrir presente"><span class="lid"></span><span class="box"></span></button>
+      <button class="present p-gold" type="button" aria-label="Abrir presente"><span class="lid"></span><span class="box"></span></button>
+      <button class="present p-green" type="button" aria-label="Abrir presente"><span class="lid"></span><span class="box"></span></button>
+      <p class="present-hint" id="present-hint">🎁 Clica num presente para o abrir</p>
     </div>
 
     <!-- Greeting -->
     <main class="greeting-wrap">
-      <h1 class="greeting" id="greeting">Merry Christmas!</h1>
-      <p class="card-msg" id="card-msg" hidden></p>
-      <p class="card-from" id="card-from" hidden></p>
+      <h1 class="greeting" id="greeting">Feliz Natal!</h1>
     </main>
 
     <!-- Decorating toolbar -->
-    <div class="toolbar" aria-label="Decorate the tree">
+    <div class="toolbar" aria-label="Decorar a árvore">
       <div class="swatches" id="swatches" hidden>
-        <button type="button" class="swatch" data-color="red" aria-label="Red bauble" aria-pressed="true"></button>
-        <button type="button" class="swatch" data-color="gold" aria-label="Gold bauble" aria-pressed="false"></button>
-        <button type="button" class="swatch" data-color="silver" aria-label="Silver bauble" aria-pressed="false"></button>
-        <button type="button" class="swatch" data-color="blue" aria-label="Blue bauble" aria-pressed="false"></button>
-        <button type="button" class="swatch" data-color="green" aria-label="Green bauble" aria-pressed="false"></button>
-        <button type="button" class="swatch" data-color="pink" aria-label="Pink bauble" aria-pressed="false"></button>
-        <button type="button" class="btn btn-small" id="clear-ornaments">Clear mine</button>
+        <button type="button" class="swatch" data-color="red" aria-label="Bola vermelha" aria-pressed="true"></button>
+        <button type="button" class="swatch" data-color="gold" aria-label="Bola dourada" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-color="silver" aria-label="Bola prateada" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-color="blue" aria-label="Bola azul" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-color="green" aria-label="Bola verde" aria-pressed="false"></button>
+        <button type="button" class="swatch" data-color="pink" aria-label="Bola cor-de-rosa" aria-pressed="false"></button>
+        <button type="button" class="btn btn-small" id="clear-ornaments" data-i18n="clear">Limpar as minhas</button>
       </div>
-      <button class="btn" id="decorate-toggle" type="button" aria-pressed="false">✚ Decorate</button>
-      <button class="btn" id="lights-toggle" type="button">💡 Lights: warm</button>
-      <button class="btn" id="snow-toggle" type="button" aria-pressed="true">❄ Snow on</button>
+      <button class="btn" id="decorate-toggle" type="button" aria-pressed="false">✚ Decorar</button>
+      <button class="btn" id="lights-toggle" type="button">💡 Luzes: quentes</button>
     </div>
-    <p class="decorate-hint" id="decorate-hint" hidden>Tap the tree to hang a bauble</p>
+    <p class="decorate-hint" id="decorate-hint" hidden data-i18n="hint">Toca na árvore para pendurar uma bola</p>
 
     <!-- Music panel -->
-    <section class="music-panel" id="music-panel" hidden aria-label="Christmas music">
+    <section class="music-panel" id="music-panel" aria-label="Música de Natal">
       <div class="music-tabs" role="tablist">
-        <button type="button" role="tab" class="tab" aria-selected="true" data-playlist="37i9dQZF1DX0Yxoavh5qJV">Christmas Hits</button>
-        <button type="button" role="tab" class="tab" aria-selected="false" data-playlist="37i9dQZF1DX6R7QUWePReA">Classics</button>
-        <button type="button" class="tab tab-close" id="music-close" aria-label="Close music">✕</button>
+        <button type="button" role="tab" class="tab" aria-selected="true" data-playlist="37i9dQZF1DX0Yxoavh5qJV" data-i18n="hits">Êxitos de Natal</button>
+        <button type="button" role="tab" class="tab" aria-selected="false" data-playlist="37i9dQZF1DX6R7QUWePReA" data-i18n="classics">Clássicos</button>
+        <span class="music-note" id="music-note" data-i18n="musicNote">Toca em qualquer sítio para começar</span>
       </div>
-      <iframe
-        id="spotify"
-        title="Spotify playlist"
-        width="100%"
-        height="152"
-        frameborder="0"
-        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-        loading="lazy"
-      ></iframe>
+      <div id="spotify-embed"></div>
     </section>
 
     <!-- Present message -->
     <dialog class="sheet" id="gift-dialog">
       <p class="gift-emoji" aria-hidden="true">🎁</p>
       <p class="gift-text" id="gift-text"></p>
-      <form method="dialog"><button class="btn btn-accent" value="close">Close</button></form>
-    </dialog>
-
-    <!-- Card builder -->
-    <dialog class="sheet" id="card-dialog">
-      <form id="card-form" method="dialog">
-        <h2>Make a Christmas card</h2>
-        <label>To <input name="to" maxlength="30" placeholder="Ana" autocomplete="off" /></label>
-        <label>Message <textarea name="msg" maxlength="160" rows="3" placeholder="Have a cosy Christmas!"></textarea></label>
-        <label>From <input name="from" maxlength="30" placeholder="Tânia" autocomplete="off" /></label>
-        <div class="card-link" id="card-link" hidden>
-          <input id="card-url" readonly aria-label="Card link" />
-          <button class="btn btn-small" type="button" id="card-copy">Copy</button>
-        </div>
-        <div class="sheet-actions">
-          <button class="btn" value="cancel" formnovalidate>Close</button>
-          <button class="btn btn-accent" type="button" id="card-create">Create link</button>
-        </div>
-      </form>
+      <form method="dialog"><button class="btn btn-accent" value="close" data-i18n="close">Fechar</button></form>
     </dialog>
 
     <script src="./script.js"></script>
+    <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
   </body>
 </html>

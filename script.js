@@ -36,29 +36,60 @@ const LANG = {
 
 const GIFTS = {
   en: [
-    "Why are Christmas trees so fond of the past? Because the present is beneath them.",
-    "What do you call a snowman with a six-pack? An abdominal snowman.",
-    "Why is the Christmas tree bad at knitting? It keeps dropping its needles.",
-    "What does Santa do in his garden? Hoe, hoe, hoe.",
-    "Coupon: one extra-long hug, valid all year.",
-    "You've unlocked a second helping of dessert. Guilt-free.",
-    "May your coffee be hot and your Wi-Fi strong this Christmas.",
-    "What do elves learn at school? The elf-abet.",
-    "Warm socks, warm drinks, warm people. That's the plan.",
-    "This present is worth one wish: you pick tonight's film.",
+    "Congratulations! You got socks. Again. 🧦",
+    "Valid for one dish-washing exemption on Christmas Eve. Non-transferable.",
+    "\"Just one more cookie\" is officially the most-told lie of the season.",
+    "This gift is eco-friendly: it's empty. It's the thought that counts. 😇",
+    "Rudolph's nose is red because he found Grandma's eggnog. Keep it between us.",
+    "Good for one full hour of TV-remote control. Use it wisely.",
+    "Santa is coming by Uber this year. The reindeer are on strike.",
+    "You've earned one guilt-free \"I told you so\".",
+    "Why did the Christmas tree go to therapy? It kept losing its needles.",
+    "This gift gives you a 3-second head start when your aunt asks about your love life. 🏃",
+    "You behaved… sort of. Santa gave you the benefit of the doubt.",
+    "What do snowmen eat for breakfast? Frosted Flakes. ❄️",
   ],
   pt: [
-    "Porque é que as árvores de Natal gostam do passado? Porque o presente está debaixo delas.",
-    "Porque é que a árvore de Natal não sabe tricotar? Deixa sempre cair as agulhas.",
-    "Vale um abraço extra-longo, válido o ano inteiro.",
-    "Desbloqueaste uma segunda fatia de bolo-rei. Sem culpa.",
-    "Que o bacalhau seja bom e as rabanadas sejam muitas.",
-    "Que o café esteja quente e o Wi-Fi forte este Natal.",
-    "Meias quentes, bebidas quentes, pessoas queridas. É esse o plano.",
-    "Este presente vale um pedido: escolhes o filme de hoje à noite.",
-    "Qual é o doce preferido do Pai Natal? O bolo-rei, claro, que é da realeza.",
-    "Vale uma tarde de sofá, manta e filmes de Natal.",
+    "Parabéns! Ganhaste meias. Outra vez. 🧦",
+    "Vale uma isenção de lavar a loiça na consoada. Não é transmissível.",
+    "«Só mais uma filhó» é oficialmente a mentira mais dita no Natal.",
+    "Este presente é ecológico: não tem nada lá dentro. A intenção é que conta. 😇",
+    "O Rudolfo tem o nariz vermelho porque descobriu o licor da avó. Fica entre nós.",
+    "Vale o comando da televisão durante uma hora inteira. Usa com sabedoria.",
+    "Este ano o Pai Natal vem de Uber. As renas estão em greve.",
+    "Ganhaste o direito de dizer «eu bem avisei» uma vez, sem consequências.",
+    "Quando a tia perguntar «então, e namorados?», este presente dá-te 3 segundos de avanço. 🏃",
+    "Portaste-te bem… mais ou menos. O Pai Natal deu-te o benefício da dúvida.",
+    "Desbloqueaste a melhor fatia do bolo-rei. A fava fica para o primo.",
+    "As rabanadas comidas de pé não contam como calorias. Palavra do Pai Natal.",
+    "Vale uma sesta depois do almoço de Natal sem ninguém te acordar. 😴",
+    "O que disse o boneco de neve ao outro? «Cheira-me a cenoura.» ❄️",
   ],
+};
+
+const UI = {
+  pt: {
+    chooseLang: "Escolher língua", hits: "Êxitos de Natal", musicNote: "Toca em qualquer sítio para começar",
+    clear: "Limpar as minhas", decorate: "✚ Decorar", done: "✓ Feito",
+    hint: "Toca na árvore para pendurar uma bola", classics: "Clássicos", close: "Fechar", 
+    lightsPrefix: "Luzes",
+    openPresent: "Abrir presente",
+    presentHint: "🎁 Clica num presente para o abrir",
+    presentHintTouch: "🎁 Agita o telemóvel ou toca num presente",
+    story0: "Desliza para montar a árvore", story1: "Primeiro, os ramos…", story2: "depois, a fita dourada",
+    story3: "as bolas, uma a uma", story4: "as luzes…", story5: "e, por fim, a estrela ✨",
+  },
+  en: {
+    chooseLang: "Choose language", hits: "Christmas Hits", musicNote: "Tap anywhere to start",
+    clear: "Clear mine", decorate: "✚ Decorate", done: "✓ Done",
+    hint: "Tap the tree to hang a bauble", classics: "Classics", close: "Close", 
+    lightsPrefix: "Lights",
+    openPresent: "Open present",
+    presentHint: "🎁 Click a present to open it",
+    presentHintTouch: "🎁 Shake your phone or tap a present",
+    story0: "Scroll to build the tree", story1: "First, the branches…", story2: "then the golden garland",
+    story3: "the baubles, one by one", story4: "the lights…", story5: "and finally, the star ✨",
+  },
 };
 
 /* =========================================================
@@ -72,6 +103,7 @@ const greetingEl = $("greeting");
 const picker = $("greeting-picker");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isSmall = Math.min(window.innerWidth, window.innerHeight) < 600;
+const isTouch = window.matchMedia("(pointer: coarse)").matches;
 
 const store = {
   get(key, fallback) {
@@ -91,38 +123,50 @@ const store = {
   },
 };
 
-/* ---------- Shared card from the URL ---------- */
-
-const params = new URLSearchParams(location.search);
-const clean = (value, max) => (value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
-const card = {
-  to: clean(params.get("to"), 30),
-  msg: clean(params.get("msg"), 160),
-  from: clean(params.get("from"), 30),
-};
-const urlLang = params.get("lang");
-
-let lang = LANG[urlLang] ? urlLang : store.get("greeting-choice", "Merry Christmas!");
-if (!LANG[lang]) lang = "Merry Christmas!";
+let lang = store.get("greeting-choice", "Feliz Natal!");
+if (!LANG[lang]) lang = "Feliz Natal!";
 picker.value = lang;
 
 const t = () => LANG[lang];
+const ui = () => (lang === "Feliz Natal!" ? UI.pt : UI.en);
+
+const renderUI = () => {
+  document.documentElement.lang = lang === "Feliz Natal!" ? "pt-PT" : "en";
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = ui()[el.dataset.i18n];
+  });
+  document.querySelectorAll(".present").forEach((p) => p.setAttribute("aria-label", ui().openPresent));
+  const presentHint = document.getElementById("present-hint");
+  if (presentHint) presentHint.textContent = isTouch ? ui().presentHintTouch : ui().presentHint;
+  const decorateBtn = document.getElementById("decorate-toggle");
+  if (decorateBtn) {
+    decorateBtn.textContent = decorateBtn.getAttribute("aria-pressed") === "true" ? ui().done : ui().decorate;
+  }
+};
 
 const renderGreeting = () => {
-  const base = lang;
-  greetingEl.textContent = card.to ? `${base.replace(/\s*!$/, "")}, ${card.to}!` : base;
-  const msgEl = $("card-msg");
-  const fromEl = $("card-from");
-  msgEl.hidden = !card.msg;
-  msgEl.textContent = card.msg;
-  fromEl.hidden = !card.from;
-  fromEl.textContent = card.from ? `— ${card.from}` : "";
-  document.title = greetingEl.textContent;
+  greetingEl.textContent = lang;
+  document.title = lang;
 };
 
 /* ---------- Countdown ---------- */
 
 const pad = (n) => String(n).padStart(2, "0");
+
+const setUnit = (id, value) => {
+  const el = $(id);
+  if (el.textContent === value) return;
+  el.textContent = value;
+  if (!reducedMotion && el.animate) {
+    el.animate(
+      [
+        { transform: "translateY(-35%)", opacity: 0 },
+        { transform: "translateY(0)", opacity: 1 },
+      ],
+      { duration: 320, easing: "cubic-bezier(0.2, 0.9, 0.3, 1.3)" }
+    );
+  }
+};
 
 const tickCountdown = () => {
   const now = new Date();
@@ -147,10 +191,10 @@ const tickCountdown = () => {
   if (now > target) target = new Date(year + 1, 11, 25);
   const diff = Math.max(0, target - now);
   const s = Math.floor(diff / 1000);
-  $("cd-d").textContent = Math.floor(s / 86400);
-  $("cd-h").textContent = pad(Math.floor((s % 86400) / 3600));
-  $("cd-m").textContent = pad(Math.floor((s % 3600) / 60));
-  $("cd-s").textContent = pad(s % 60);
+  setUnit("cd-d", String(Math.floor(s / 86400)));
+  setUnit("cd-h", pad(Math.floor((s % 86400) / 3600)));
+  setUnit("cd-m", pad(Math.floor((s % 3600) / 60)));
+  setUnit("cd-s", pad(s % 60));
 };
 
 const renderLabels = () => {
@@ -159,6 +203,7 @@ const renderLabels = () => {
   ["d", "h", "m", "s"].forEach((k, i) => {
     $(`cd-l${k}`).textContent = l.units[i];
   });
+  renderUI();
   updateLightsLabel();
   tickCountdown();
 };
@@ -172,85 +217,69 @@ picker.addEventListener("change", () => {
 
 setInterval(tickCountdown, 1000);
 
-/* ---------- Music (Spotify embed) ---------- */
+/* ---------- Music (Spotify embed, always on) ---------- */
 
-const musicToggle = $("music-toggle");
 const musicPanel = $("music-panel");
-const spotify = $("spotify");
+const musicNote = $("music-note");
+const embedHost = $("spotify-embed");
+const playlistUri = (id) => `spotify:playlist:${id}`;
 const playlistSrc = (id) => `https://open.spotify.com/embed/playlist/${id}?utm_source=generator&theme=0`;
+const firstPlaylist = musicPanel.querySelector('.tab[aria-selected="true"]').dataset.playlist;
+const EMBED_HEIGHT = window.matchMedia("(max-width: 700px)").matches ? 80 : 152;
 
-const setMusicOpen = (open) => {
-  musicPanel.hidden = !open;
-  musicToggle.setAttribute("aria-expanded", String(open));
-  if (open && !spotify.src) {
-    const selected = musicPanel.querySelector('.tab[aria-selected="true"]');
-    spotify.src = playlistSrc(selected.dataset.playlist);
-  }
+let spotifyController = null;
+let wantsMusic = false;
+let isPlaying = false;
+
+const startMusic = () => {
+  wantsMusic = true;
+  if (spotifyController && !isPlaying) spotifyController.play();
 };
 
-musicToggle.addEventListener("click", () => setMusicOpen(musicPanel.hidden));
-$("music-close").addEventListener("click", () => setMusicOpen(false));
+window.onSpotifyIframeApiReady = (IFrameAPI) => {
+  IFrameAPI.createController(
+    embedHost,
+    { uri: playlistUri(firstPlaylist), width: "100%", height: EMBED_HEIGHT },
+    (controller) => {
+      spotifyController = controller;
+      controller.addListener("playback_update", (event) => {
+        isPlaying = event?.data ? !event.data.isPaused : isPlaying;
+        if (isPlaying) musicNote.hidden = true;
+      });
+      controller.addListener("ready", () => {
+        if (wantsMusic) controller.play();
+      });
+    }
+  );
+};
+
+// If the API script cannot load, fall back to the plain embed
+setTimeout(() => {
+  if (spotifyController || embedHost.tagName === "IFRAME") return;
+  const frame = document.createElement("iframe");
+  frame.title = "Leitor do Spotify";
+  frame.width = "100%";
+  frame.height = String(EMBED_HEIGHT);
+  frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  frame.src = playlistSrc(firstPlaylist);
+  frame.style.border = "0";
+  embedHost.replaceWith(frame);
+}, 6000);
+
+["pointerdown", "keydown"].forEach((type) => {
+  window.addEventListener(type, startMusic, { once: true });
+});
+
 musicPanel.querySelectorAll(".tab[data-playlist]").forEach((tab) => {
   tab.addEventListener("click", () => {
     musicPanel.querySelectorAll(".tab[data-playlist]").forEach((other) => {
       other.setAttribute("aria-selected", String(other === tab));
     });
-    spotify.src = playlistSrc(tab.dataset.playlist);
-  });
-});
-
-/* ---------- Card builder ---------- */
-
-const cardDialog = $("card-dialog");
-const cardForm = $("card-form");
-
-$("card-open").addEventListener("click", () => {
-  cardForm.elements.to.value = card.to;
-  cardForm.elements.msg.value = card.msg;
-  cardForm.elements.from.value = card.from;
-  $("card-link").hidden = true;
-  cardDialog.showModal();
-});
-
-$("card-create").addEventListener("click", async () => {
-  const data = {
-    to: clean(cardForm.elements.to.value, 30),
-    msg: clean(cardForm.elements.msg.value, 160),
-    from: clean(cardForm.elements.from.value, 30),
-  };
-  const query = new URLSearchParams();
-  Object.entries(data).forEach(([key, value]) => value && query.set(key, value));
-  query.set("lang", lang);
-  const url = `${location.origin}${location.pathname}?${query}`;
-
-  Object.assign(card, data);
-  renderGreeting();
-  history.replaceState(null, "", `?${query}`);
-
-  $("card-url").value = url;
-  $("card-link").hidden = false;
-
-  if (navigator.share && isSmall) {
-    try {
-      await navigator.share({ title: greetingEl.textContent, url });
-    } catch {
-      /* user closed the share sheet */
+    if (spotifyController) {
+      spotifyController.loadUri(playlistUri(tab.dataset.playlist));
+      spotifyController.play();
     }
-  }
-});
-
-$("card-copy").addEventListener("click", async () => {
-  const input = $("card-url");
-  try {
-    await navigator.clipboard.writeText(input.value);
-  } catch {
-    input.select();
-    document.execCommand("copy");
-  }
-  $("card-copy").textContent = "Copied ✓";
-  setTimeout(() => {
-    $("card-copy").textContent = "Copy";
-  }, 1600);
+  });
 });
 
 /* ---------- Presents ---------- */
@@ -267,7 +296,8 @@ document.querySelectorAll(".present").forEach((present) => {
 
     present.classList.add("is-open");
     const rect = present.getBoundingClientRect();
-    spawnBurst((rect.left + rect.width / 2) * DPR, rect.top * DPR, 46);
+    spawnConfetti((rect.left + rect.width / 2) * DPR, rect.top * DPR, 90);
+    spawnBurst((rect.left + rect.width / 2) * DPR, rect.top * DPR, 18);
 
     setTimeout(() => {
       $("gift-text").textContent = list[i];
@@ -278,16 +308,109 @@ document.querySelectorAll(".present").forEach((present) => {
 
 giftDialog.addEventListener("close", () => {
   document.querySelectorAll(".present.is-open").forEach((p) => p.classList.remove("is-open"));
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  $("presents").classList.add("was-opened");
 });
+
+/* Shake the phone to open a random present */
+const openRandomPresent = () => {
+  if (giftDialog.open || !document.body.classList.contains("built")) return;
+  const all = document.querySelectorAll(".present");
+  all[Math.floor(Math.random() * all.length)].click();
+};
+
+let lastShake = 0;
+let lastAccel = null;
+const onMotion = (event) => {
+  const a = event.accelerationIncludingGravity;
+  if (!a || a.x === null) return;
+  if (lastAccel) {
+    const delta = Math.abs(a.x - lastAccel.x) + Math.abs(a.y - lastAccel.y) + Math.abs(a.z - lastAccel.z);
+    const now = performance.now();
+    if (delta > 32 && now - lastShake > 1800) {
+      lastShake = now;
+      openRandomPresent();
+    }
+  }
+  lastAccel = { x: a.x, y: a.y, z: a.z };
+};
+
+if (isTouch && "DeviceMotionEvent" in window) {
+  const needsPermission = typeof DeviceMotionEvent.requestPermission === "function";
+  if (needsPermission) {
+    // iOS asks once, after the first tap
+    window.addEventListener(
+      "pointerup",
+      () => {
+        DeviceMotionEvent.requestPermission()
+          .then((state) => {
+            if (state === "granted") window.addEventListener("devicemotion", onMotion);
+          })
+          .catch(() => {});
+      },
+      { once: true }
+    );
+  } else {
+    window.addEventListener("devicemotion", onMotion);
+  }
+}
 
 /* =========================================================
    Scene
    ========================================================= */
 
+/* Scroll-driven build: 0 = empty scene, 1 = finished tree */
+let build = reducedMotion ? 1 : 0;
+let prevBuild = build;
+const stage = (from, span) => clamp((build - from) / span, 0, 1);
+const STAGES = () => ({
+  trunk: stage(0.03, 0.07),
+  branches: stage(0.08, 0.32),
+  beads: stage(0.4, 0.14),
+  baubles: stage(0.54, 0.16),
+  lights: stage(0.7, 0.13),
+});
+const STAR_AT = 0.85;
+const BUILT_AT = 0.93;
+
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+window.scrollTo(0, 0);
+
+const scrollTarget = () => {
+  if (reducedMotion) return 1;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  return max > 0 ? clamp(window.scrollY / max, 0, 1) : 1;
+};
+
+const storyLines = Array.from(document.querySelectorAll(".story-line"));
+const buildFill = document.getElementById("build-fill");
+let wasBuilt = false;
+const updateStoryUI = () => {
+  for (const line of storyLines) {
+    const on = build > Number(line.dataset.from) && build <= Number(line.dataset.to);
+    line.classList.toggle("is-on", on);
+  }
+  if (buildFill) buildFill.style.transform = `scaleY(${build})`;
+  const isBuilt = build >= BUILT_AT;
+  if (isBuilt !== wasBuilt) {
+    wasBuilt = isBuilt;
+    document.body.classList.toggle("built", isBuilt);
+  }
+};
 const rand = (a, b) => a + Math.random() * (b - a);
+const easeOutBounce = (x) => {
+  const n = 7.5625;
+  const d = 2.75;
+  if (x < 1 / d) return n * x * x;
+  if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75;
+  if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375;
+  return n * (x -= 2.625 / d) * x + 0.984375;
+};
 const pick = (arr) => arr[(Math.random() * arr.length) | 0];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, k) => a + (b - a) * k;
 
 let W = 0;
 let H = 0;
@@ -306,8 +429,8 @@ const resize = () => {
   H = canvas.height = Math.floor(window.innerHeight * DPR);
   cx = W / 2;
   const portrait = H > W;
-  baseY = H * (portrait ? 0.6 : 0.68);
-  const topY = H * (portrait ? 0.2 : 0.13);
+  baseY = H * (portrait ? 0.58 : 0.68);
+  const topY = H * (portrait ? 0.24 : 0.13);
   treeH = baseY - topY;
   R = Math.min(treeH * 0.4, W * 0.4);
   D = treeH * 2.6;
@@ -440,13 +563,15 @@ for (let s = 0; s < 2; s++) {
 
 const defaultBaubleColors = ["red", "red", "gold", "gold", "silver", "red", "gold"];
 const ornaments = [];
-for (let i = 0; i < (isSmall ? 26 : 38); i++) {
+for (let i = 0; i < (isSmall ? 30 : 46); i++) {
   ornaments.push({
     h: rand(0.05, 0.86),
     a: Math.random() * Math.PI * 2,
     color: pick(defaultBaubleColors),
     size: rand(0.85, 1.15),
     mine: false,
+    phase: Math.random() * Math.PI * 2,
+    order: Math.random(),
   });
 }
 
@@ -461,7 +586,7 @@ if (Array.isArray(savedOrnaments)) {
       o.h <= 1 &&
       BAUBLES[o.color]
     ) {
-      ornaments.push({ h: o.h, a: o.a, color: o.color, size: 1, mine: true });
+      ornaments.push({ h: o.h, a: o.a, color: o.color, size: 1, mine: true, phase: Math.random() * 6.28, order: Math.random() });
     }
   }
 }
@@ -499,20 +624,21 @@ for (let i = 0; i < (isSmall ? 90 : 160) * (reducedMotion ? 0.4 : 1); i++) {
 }
 
 const sparks = [];
+const confetti = [];
+const rings = [];
+const shootingStars = [];
 
-/* ---------- Settings: lights, snow, decorate ---------- */
+/* ---------- Settings: lights, decorate ---------- */
 
 let lightMode = store.get("xmas-lights", "warm");
 if (!LIGHT_MODES[lightMode]) lightMode = "warm";
-let snowOn = store.get("xmas-snow", true) !== false;
 let decorating = false;
 let baubleColor = "red";
 
 const lightsBtn = $("lights-toggle");
 function updateLightsLabel() {
   const names = t().lights ?? LANG["Merry Christmas!"].lights;
-  const prefix = lang === "Feliz Natal!" ? "Luzes" : "Lights";
-  lightsBtn.textContent = `💡 ${prefix}: ${names[lightMode]}`;
+  lightsBtn.textContent = `💡 ${ui().lightsPrefix}: ${names[lightMode]}`;
 }
 lightsBtn.addEventListener("click", () => {
   lightMode = LIGHT_ORDER[(LIGHT_ORDER.indexOf(lightMode) + 1) % LIGHT_ORDER.length];
@@ -520,25 +646,13 @@ lightsBtn.addEventListener("click", () => {
   updateLightsLabel();
 });
 
-const snowBtn = $("snow-toggle");
-const updateSnow = () => {
-  snowBtn.textContent = snowOn ? "❄ Snow on" : "❄ Snow off";
-  snowBtn.setAttribute("aria-pressed", String(snowOn));
-};
-snowBtn.addEventListener("click", () => {
-  snowOn = !snowOn;
-  store.set("xmas-snow", snowOn);
-  updateSnow();
-});
-updateSnow();
-
 const decorateBtn = $("decorate-toggle");
 const swatches = $("swatches");
 const decorateHint = $("decorate-hint");
 decorateBtn.addEventListener("click", () => {
   decorating = !decorating;
   decorateBtn.setAttribute("aria-pressed", String(decorating));
-  decorateBtn.textContent = decorating ? "✓ Done" : "✚ Decorate";
+  decorateBtn.textContent = decorating ? ui().done : ui().decorate;
   swatches.hidden = !decorating;
   decorateHint.hidden = !decorating;
   document.body.classList.toggle("decorating", decorating);
@@ -563,13 +677,19 @@ let tilt = 0.12;
 let cosT = Math.cos(tilt);
 let sinT = Math.sin(tilt);
 
+let sceneSecs = 0;
+let shakeAmp = 0;
+let shakeX = 0;
+let swingAmp = 0;
+let flash = 0;
+
 const P = { x: 0, y: 0, s: 1, z: 0 };
 const project = (X, Y, Z) => {
   const yc = Y - treeH * 0.5;
   const y2 = yc * cosT - Z * sinT;
   const z2 = yc * sinT + Z * cosT;
   const s = D / (D + z2);
-  P.x = cx + X * s;
+  P.x = cx + X * s + shakeX * clamp(Y / treeH, 0, 1.2);
   P.y = baseY - treeH * 0.5 - y2 * s;
   P.s = s;
   P.z = z2;
@@ -598,9 +718,32 @@ function spawnBurst(x, y, n = 26) {
   }
 }
 
-const findTreeSpot = (sx, sy) => {
+function spawnConfetti(x, y, n = 70) {
+  const colors = ["#c8202f", "#e23b48", "#1f8a4c", "#2fae63", "#d9a441", "#f3d27a", "#ffffff"];
+  for (let i = 0; i < n; i++) {
+    const ang = -Math.PI / 2 + rand(-1.1, 1.1);
+    const sp = rand(250, 650) * DPR;
+    confetti.push({
+      x,
+      y,
+      vx: Math.cos(ang) * sp,
+      vy: Math.sin(ang) * sp,
+      rot: Math.random() * Math.PI,
+      vr: rand(-10, 10),
+      flip: Math.random() * Math.PI,
+      vf: rand(6, 14),
+      w: rand(4, 7),
+      h: rand(8, 12),
+      color: pick(colors),
+      life: 0,
+      max: rand(2.2, 3.4),
+    });
+  }
+}
+
+const findTreeSpot = (sx, sy, radius = 26) => {
   let best = null;
-  let bestDist = 26 * DPR;
+  let bestDist = radius * DPR;
   for (let h = 0.03; h <= 0.9; h += 0.01) {
     const r = R * profile(h) * 1.02;
     for (let k = 0; k < 120; k++) {
@@ -640,8 +783,26 @@ canvas.addEventListener("pointerup", (event) => {
   if (decorating) {
     const spot = findTreeSpot(sx, sy);
     if (spot) {
-      ornaments.push({ ...spot, color: baubleColor, size: 1, mine: true, born: performance.now() });
+      ornaments.push({ ...spot, color: baubleColor, size: 1, mine: true, born: performance.now(), order: 0, phase: Math.random() * 6.28 });
       saveMine();
+    }
+    return;
+  }
+  if (findTreeSpot(sx, sy, 40)) {
+    shakeAmp = 1;
+    swingAmp = Math.max(swingAmp, 0.55);
+    flash = 1;
+    for (let i = 0; i < 22; i++) {
+      sparks.push({
+        x: sx + rand(-30, 30) * DPR,
+        y: sy + rand(-20, 20) * DPR,
+        vx: rand(-40, 40) * DPR,
+        vy: rand(-60, 20) * DPR,
+        life: 0,
+        max: rand(1, 1.8),
+        size: rand(4, 7),
+        sprite: SPARK.gold,
+      });
     }
     return;
   }
@@ -657,15 +818,16 @@ canvas.addEventListener("pointercancel", () => {
 const passNeedles = [NEEDLE_SHADES.map(() => []), NEEDLE_SHADES.map(() => [])];
 const passDeco = [[], []];
 
-const buildPasses = (time, progress) => {
+const buildPasses = (time, st) => {
   for (const pass of passNeedles) for (const list of pass) list.length = 0;
   passDeco[0].length = 0;
   passDeco[1].length = 0;
-  const reveal = progress * 1.05;
+  const reveal = st.branches * 1.05;
 
   for (const n of needles) {
     if (n.h > reveal) continue;
-    const r = R * profile(n.h) * n.rf;
+    const grow = clamp((reveal - n.h) * 14, 0, 1);
+    const r = R * profile(n.h) * n.rf * (0.4 + 0.6 * grow);
     const wa = n.a + rotation;
     const ca = Math.cos(wa);
     project(r * ca, n.h * treeH, r * Math.sin(wa));
@@ -673,12 +835,12 @@ const buildPasses = (time, progress) => {
     const depth = clamp((R - P.z) / (2 * R), 0, 1); // 1 = nearest
     const light = 0.25 + depth * 0.75 * (0.6 + 0.4 * n.rf);
     const shade = clamp(Math.round(light * (NEEDLE_SHADES.length - 1) + n.tone), 0, NEEDLE_SHADES.length - 1);
-    const len = n.len * DPR * P.s;
+    const len = n.len * DPR * P.s * grow;
     passNeedles[front][shade].push(P.x, P.y, P.x + ca * len, P.y + len * 0.55);
   }
 
   for (const b of beads) {
-    if (b.h > reveal) continue;
+    if ((b.h - 0.05) / 0.85 > st.beads) continue;
     const r = R * profile(b.h) * 1.01;
     const wa = b.a + rotation;
     project(r * Math.cos(wa), b.h * treeH, r * Math.sin(wa));
@@ -686,22 +848,39 @@ const buildPasses = (time, progress) => {
   }
 
   for (const o of ornaments) {
-    if (o.h > reveal) continue;
+    const drop = clamp((st.baubles - o.order * 0.75) / 0.25, 0, 1);
+    if (drop <= 0 && !o.born) continue;
     const r = R * profile(o.h) * 1.03;
     const wa = o.a + rotation;
     project(r * Math.cos(wa), o.h * treeH, r * Math.sin(wa));
-    const grow = o.born ? easeOutCubic(clamp((time - o.born) / 350, 0, 1)) : clamp((reveal - o.h) * 10, 0, 1);
-    passDeco[P.z <= 0 ? 1 : 0].push({ type: 1, x: P.x, y: P.y, s: P.s * o.size * grow, z: P.z, color: o.color });
+    if (!o.born) P.y -= (1 - easeOutBounce(drop)) * H * 0.6;
+    const grow = o.born ? easeOutCubic(clamp((time - o.born) / 350, 0, 1)) : clamp(drop * 4, 0, 1);
+    const sw = swingAmp * Math.sin(sceneSecs * 7 + (o.phase ?? 0)) * (0.6 + o.h * 0.6);
+    const glint = Math.pow(Math.max(0, Math.sin(sceneSecs * 0.9 + (o.phase ?? 0) * 3)), 30) + flash * 0.5;
+    passDeco[P.z <= 0 ? 1 : 0].push({ type: 1, x: P.x, y: P.y, s: P.s * o.size * grow, z: P.z, color: o.color, sw, glint });
   }
 
   const glows = LIGHT_GLOWS[lightMode];
-  const secs = time / 1000;
+  const secs = sceneSecs;
+  const cycle = secs / 9;
+  const prog = reducedMotion ? 0 : Math.floor(cycle) % 4;
+  const prevProg = reducedMotion ? 0 : (prog + 3) % 4;
+  const blend = clamp((cycle % 1) * 9, 0, 1);
+  const tick = Math.floor(secs * 4);
+  const pattern = (k, b) => {
+    if (k === 1) return 0.2 + 0.8 * Math.pow(Math.max(0, Math.sin(b.h * 16 - secs * 3.4)), 2);
+    if (k === 2) return (b.colorIndex + tick) % 3 === 0 ? 1 : 0.22;
+    if (k === 3) return 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(secs * 1.7 - b.h * 3));
+    return 0.65 + 0.35 * Math.sin(secs * b.speed * 1.6 + b.phase);
+  };
+  if (st.lights <= 0) return;
   for (const b of bulbs) {
-    if (b.h > reveal) continue;
     const r = R * profile(b.h) * 1.0;
     const wa = b.a + rotation;
     project(r * Math.cos(wa), b.h * treeH, r * Math.sin(wa));
-    const tw = 0.7 + 0.3 * Math.sin(secs * b.speed + b.phase);
+    const on = clamp((st.lights * 1.25 - b.h) * 6, 0, 1);
+    const level = lerp(pattern(prevProg, b), pattern(prog, b), blend);
+    const tw = on * (level + flash * 0.6);
     passDeco[P.z <= 0 ? 1 : 0].push({
       type: 2,
       x: P.x,
@@ -741,20 +920,43 @@ const drawDeco = (front) => {
       ctx.arc(d.x, d.y, 1.5 * DPR * d.s, 0, Math.PI * 2);
       ctx.fill();
     } else if (d.type === 1) {
-      const size = 17 * DPR * d.s;
+      const size = 25 * DPR * d.s;
       if (size < 1) continue;
-      ctx.globalAlpha = front ? 1 : 0.6;
-      ctx.drawImage(BAUBLES[d.color], d.x - size / 2, d.y - size * 0.55, size, size);
+      ctx.globalAlpha = front ? 1 : 0.7;
+      if (Math.abs(d.sw) > 0.01) {
+        ctx.save();
+        ctx.translate(d.x, d.y - size * 0.55);
+        ctx.rotate(d.sw);
+        ctx.drawImage(BAUBLES[d.color], -size / 2, 0, size, size);
+        ctx.restore();
+      } else {
+        ctx.drawImage(BAUBLES[d.color], d.x - size / 2, d.y - size * 0.55, size, size);
+      }
+      if (front && d.glint > 0.05) {
+        const gs = size * 0.9 * d.glint;
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = d.glint;
+        ctx.drawImage(SPARK.white, d.x - size * 0.17 - gs / 2, d.y - size * 0.2 - gs / 2, gs, gs);
+        ctx.globalCompositeOperation = "source-over";
+      }
     } else {
-      const g = 16 * DPR * d.s;
+      const lightDim = front ? 1 : 0.7;
+      const g = 30 * DPR * d.s * (0.75 + d.tw * 0.5);
       ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = d.tw * dim * 0.85;
+      ctx.globalAlpha = Math.min(1, d.tw * lightDim);
       ctx.drawImage(d.g.glow, d.x - g / 2, d.y - g / 2, g, g);
+      ctx.globalAlpha = Math.min(1, d.tw * lightDim * 0.8);
+      ctx.drawImage(d.g.glow, d.x - g / 5, d.y - g / 5, g / 2.5, g / 2.5);
       ctx.globalCompositeOperation = "source-over";
-      ctx.globalAlpha = dim;
+      ctx.globalAlpha = lightDim * (0.35 + 0.65 * Math.min(1, d.tw));
       ctx.fillStyle = d.g.core;
       ctx.beginPath();
-      ctx.arc(d.x, d.y, 1.6 * DPR * d.s, 0, Math.PI * 2);
+      ctx.arc(d.x, d.y, 2.3 * DPR * d.s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.globalAlpha = lightDim * Math.min(1, d.tw);
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, 1 * DPR * d.s, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -765,14 +967,14 @@ const drawTrunk = (progress) => {
   if (progress <= 0) return;
   const w = R * 0.16;
   const top = baseY - treeH * 0.02;
-  const h = treeH * 0.08;
+  const h = treeH * 0.08 * progress;
   const grad = ctx.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
   grad.addColorStop(0, "#2a160b");
   grad.addColorStop(0.5, "#5a3418");
   grad.addColorStop(1, "#24130a");
   ctx.fillStyle = grad;
   ctx.globalAlpha = clamp(progress * 4, 0, 1);
-  ctx.fillRect(cx - w / 2, top, w, h);
+  ctx.fillRect(cx - w / 2, top + treeH * 0.08 - h, w, h);
   ctx.globalAlpha = 1;
 };
 
@@ -810,87 +1012,258 @@ const drawSky = (secs) => {
   ctx.globalAlpha = 1;
 };
 
-/* Realistic faceted gold star */
-const drawStar = (secs, progress) => {
-  const appear = clamp((progress - 0.9) / 0.1, 0, 1);
-  if (appear <= 0) return;
-  project(0, treeH * 1.03, 0);
-  const x = P.x;
-  const y = P.y;
-  const size = treeH * 0.058 * easeOutCubic(appear);
-  const inner = size * 0.42;
-  const turn = Math.cos(rotation * 0.6) * 0.18 + 0.82; // gentle sway, never edge-on
+/* ---------- 3D gold star ---------- */
 
-  // soft halo
-  const halo = ctx.createRadialGradient(x, y, 0, x, y, size * 2.6);
-  halo.addColorStop(0, `rgba(255,220,150,${0.28 * appear})`);
-  halo.addColorStop(1, "rgba(255,220,150,0)");
-  ctx.fillStyle = halo;
-  ctx.fillRect(x - size * 3, y - size * 3, size * 6, size * 6);
+const STAR_PTS = [];
+for (let i = 0; i < 10; i++) {
+  const r = i % 2 === 0 ? 1 : 0.4;
+  const ang = Math.PI / 2 + (i * Math.PI) / 5;
+  STAR_PTS.push([Math.cos(ang) * r, Math.sin(ang) * r, 0]);
+}
+const STAR_DEPTH = 0.3;
+const LIGHT = (() => {
+  const v = [-0.45, 0.6, 0.75];
+  const l = Math.hypot(...v);
+  return v.map((c) => c / l);
+})();
+const HALF = (() => {
+  const v = [LIGHT[0], LIGHT[1], LIGHT[2] + 1];
+  const l = Math.hypot(...v);
+  return v.map((c) => c / l);
+})();
+
+const STAR_FALL_SECONDS = 1.25;
+let starFallStart = -1;
+let starLandTime = -10;
+const starTrail = [];
+let starLanded = reducedMotion;
+const glints = [];
+
+const renderStar3D = (x, y, size, theta, alpha) => {
+  const c = Math.cos(theta);
+  const sn = Math.sin(theta);
+  const rot = ([px, py, pz]) => [px * c + pz * sn, py, -px * sn + pz * c];
+  const pts = STAR_PTS.map(rot);
+  const front = rot([0, 0, STAR_DEPTH]);
+  const back = rot([0, 0, -STAR_DEPTH]);
+  const faces = [];
+  for (let i = 0; i < 10; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % 10];
+    faces.push([front, a, b], [back, b, a]);
+  }
+  const shaded = faces.map((f) => {
+    const [p0, p1, p2] = f;
+    const u = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+    const v = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const len = Math.hypot(...n) || 1;
+    n = n.map((k) => k / len);
+    const cen = [(p0[0] + p1[0] + p2[0]) / 3, (p0[1] + p1[1] + p2[1]) / 3, (p0[2] + p1[2] + p2[2]) / 3];
+    if (n[0] * cen[0] + n[1] * cen[1] + n[2] * cen[2] < 0) n = n.map((k) => -k);
+    const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+    const spec = Math.pow(Math.max(0, n[0] * HALF[0] + n[1] * HALF[1] + n[2] * HALF[2]), 24);
+    const k = 0.22 + 0.78 * diff;
+    const r = Math.min(255, lerp(92, 255, k) + spec * 140);
+    const g = Math.min(255, lerp(56, 206, k) + spec * 150);
+    const bl = Math.min(255, lerp(12, 110, k) + spec * 170);
+    return { f, z: cen[2], color: `rgb(${r | 0},${g | 0},${bl | 0})`, visible: n[2] > -0.05 };
+  });
+  shaded.sort((a, b) => a.z - b.z);
 
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(turn, 1);
-  ctx.globalAlpha = appear;
-
-  const pts = [];
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 === 0 ? size : inner;
-    const ang = -Math.PI / 2 + (i * Math.PI) / 5;
-    pts.push([Math.cos(ang) * r, Math.sin(ang) * r]);
-  }
-  const lightDir = -0.7 + Math.sin(secs * 0.7) * 0.15;
-  for (let i = 0; i < 10; i += 2) {
-    const tip = pts[i];
-    const left = pts[(i + 9) % 10];
-    const right = pts[(i + 1) % 10];
-    const armAngle = Math.atan2(tip[1], tip[0]);
-    const lit = 0.5 + 0.5 * Math.cos(armAngle - lightDir);
-    // two facets per arm: one lit, one in shade
-    ctx.fillStyle = `hsl(42, 85%, ${52 + lit * 26}%)`;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(left[0], left[1]);
-    ctx.lineTo(tip[0], tip[1]);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = `hsl(38, 80%, ${30 + lit * 18}%)`;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(tip[0], tip[1]);
-    ctx.lineTo(right[0], right[1]);
-    ctx.closePath();
-    ctx.fill();
-  }
-  // rim
-  ctx.strokeStyle = "rgba(255,236,180,0.85)";
-  ctx.lineWidth = Math.max(1, size * 0.04);
+  ctx.globalAlpha = alpha;
   ctx.lineJoin = "round";
-  ctx.beginPath();
-  pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
-  ctx.closePath();
-  ctx.stroke();
-  // centre gem glint
-  ctx.fillStyle = "rgba(255,255,240,0.9)";
-  ctx.beginPath();
-  ctx.arc(0, 0, size * 0.08, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.lineWidth = Math.max(0.6, size * 0.012);
+  for (const s of shaded) {
+    if (!s.visible) continue;
+    const [p0, p1, p2] = s.f;
+    ctx.fillStyle = s.color;
+    ctx.strokeStyle = s.color;
+    ctx.beginPath();
+    ctx.moveTo(p0[0] * size, -p0[1] * size);
+    ctx.lineTo(p1[0] * size, -p1[1] * size);
+    ctx.lineTo(p2[0] * size, -p2[1] * size);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+  return pts;
+};
+
+const drawSparkle = (x, y, size, alpha) => {
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  for (let i = 0; i < 2; i++) {
+    const grad = ctx.createLinearGradient(-size, 0, size, 0);
+    grad.addColorStop(0, "rgba(255,240,200,0)");
+    grad.addColorStop(0.5, "rgba(255,252,235,1)");
+    grad.addColorStop(1, "rgba(255,240,200,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(-size, 0);
+    ctx.lineTo(0, -size * 0.06);
+    ctx.lineTo(size, 0);
+    ctx.lineTo(0, size * 0.06);
+    ctx.closePath();
+    ctx.fill();
+    ctx.rotate(Math.PI / 2);
+  }
+  ctx.drawImage(SPARK.white, -size * 0.35, -size * 0.35, size * 0.7, size * 0.7);
+  ctx.restore();
+};
+
+const drawStar = (secs, dt) => {
+  if (build < STAR_AT) {
+    starFallStart = -1;
+    starLanded = false;
+    starTrail.length = 0;
+    return;
+  }
+  if (reducedMotion) starLanded = true;
+  if (starFallStart < 0) starFallStart = secs;
+  const size = treeH * 0.07;
+  project(0, treeH + size * 0.55, 0);
+  const tx = P.x;
+  const ty = P.y;
+
+  let x = tx;
+  let y = ty;
+  let theta = Math.sin(secs * 0.7) * 0.55;
+  let scale = 1;
+
+  if (!starLanded) {
+    const k = clamp((secs - starFallStart) / STAR_FALL_SECONDS, 0, 1);
+    const e = easeInOutCubic(k);
+    const sx = cx + W * 0.42;
+    const sy = -size * 3;
+    const ctrlX = cx + W * 0.32;
+    const ctrlY = ty - H * 0.02;
+    x = (1 - e) * (1 - e) * sx + 2 * (1 - e) * e * ctrlX + e * e * tx;
+    y = (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * ctrlY + e * e * ty;
+    theta += (1 - e) * 14;
+    scale = 0.55 + 0.45 * e;
+    starTrail.push({ x, y, life: 0 });
+    if (Math.random() < 0.7) {
+      sparks.push({ x, y, vx: rand(-30, 30) * DPR, vy: rand(-10, 40) * DPR, life: 0, max: rand(0.6, 1.2), size: rand(4, 8), sprite: SPARK.gold });
+    }
+    if (k >= 1) {
+      starLanded = true;
+      starLandTime = secs;
+      flash = 1.4;
+      shakeAmp = 0.7;
+      swingAmp = 0.6;
+      rings.push({ x: tx, y: ty, life: 0, max: 1.1 });
+      for (let i = 0; i < 46; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const sp = rand(80, 320) * DPR;
+        sparks.push({ x: tx, y: ty, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 0, max: rand(0.8, 1.6), size: rand(5, 10), sprite: pick([SPARK.gold, SPARK.white]) });
+      }
+    }
+  } else {
+    const since = secs - starLandTime;
+    if (since < 0.8) scale = 1 + Math.sin(since * 16) * 0.12 * (1 - since / 0.8);
+  }
+
+  // trail
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (let i = starTrail.length - 1; i >= 0; i--) {
+    const p = starTrail[i];
+    p.life += dt;
+    if (p.life > 0.45) {
+      starTrail.splice(i, 1);
+      continue;
+    }
+    const a = 1 - p.life / 0.45;
+    const g = size * 1.3 * a;
+    ctx.globalAlpha = a * 0.8;
+    ctx.drawImage(SPARK.gold, p.x - g / 2, p.y - g / 2, g, g);
+  }
   ctx.restore();
 
-  // occasional glint
-  const glint = Math.max(0, Math.sin(secs * 0.9)) ** 12;
-  if (glint > 0.02) {
-    ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = glint;
-    const gs = size * 1.4;
-    ctx.drawImage(SPARK.white, x + size * 0.35 - gs / 2, y - size * 0.45 - gs / 2, gs, gs);
-    ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = 1;
+  // halo
+  const pulse = 0.85 + 0.15 * Math.sin(secs * 2) + flash * 0.4;
+  const halo = ctx.createRadialGradient(x, y, 0, x, y, size * 3 * pulse);
+  halo.addColorStop(0, "rgba(255,214,140,0.38)");
+  halo.addColorStop(0.4, "rgba(255,190,100,0.12)");
+  halo.addColorStop(1, "rgba(255,190,100,0)");
+  ctx.fillStyle = halo;
+  ctx.fillRect(x - size * 3.5, y - size * 3.5, size * 7, size * 7);
+
+  const pts = renderStar3D(x, y, size * scale, theta, 1);
+
+  // glints on the tips
+  if (starLanded && !reducedMotion && Math.random() < dt * 1.4) {
+    glints.push({ tip: ((Math.random() * 5) | 0) * 2, life: 0, max: 0.7 });
+  }
+  for (let i = glints.length - 1; i >= 0; i--) {
+    const g = glints[i];
+    g.life += dt;
+    if (g.life > g.max) {
+      glints.splice(i, 1);
+      continue;
+    }
+    const p = pts[g.tip];
+    const a = Math.sin((g.life / g.max) * Math.PI);
+    drawSparkle(x + p[0] * size * scale, y - p[1] * size * scale, size * 0.9 * a, a);
+  }
+
+  // a little glitter falling from the star
+  if (starLanded && !reducedMotion && Math.random() < dt * 4) {
+    sparks.push({ x: x + rand(-0.5, 0.5) * size, y: y + size * 0.3, vx: rand(-15, 15) * DPR, vy: rand(-20, 0) * DPR, life: 0, max: rand(1.2, 2), size: rand(3, 5), sprite: SPARK.gold });
+  }
+};
+
+/* ---------- Shooting stars ---------- */
+
+let nextShooting = 6;
+const drawShootingStars = (dt) => {
+  nextShooting -= dt;
+  if (nextShooting <= 0 && !reducedMotion) {
+    nextShooting = rand(7, 14);
+    const fromLeft = Math.random() < 0.5;
+    const sp = rand(900, 1300) * DPR;
+    const ang = rand(0.2, 0.45);
+    shootingStars.push({
+      x: fromLeft ? rand(0, W * 0.35) : rand(W * 0.65, W),
+      y: rand(0, H * 0.25),
+      vx: (fromLeft ? 1 : -1) * Math.cos(ang) * sp,
+      vy: Math.sin(ang) * sp,
+      life: 0,
+      max: rand(0.6, 0.9),
+    });
+  }
+  for (let i = shootingStars.length - 1; i >= 0; i--) {
+    const s = shootingStars[i];
+    s.life += dt;
+    if (s.life > s.max) {
+      shootingStars.splice(i, 1);
+      continue;
+    }
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    const fade = Math.sin((s.life / s.max) * Math.PI);
+    const tx = s.x - s.vx * 0.1;
+    const ty = s.y - s.vy * 0.1;
+    const grad = ctx.createLinearGradient(s.x, s.y, tx, ty);
+    grad.addColorStop(0, `rgba(255,248,230,${0.85 * fade})`);
+    grad.addColorStop(1, "rgba(255,248,230,0)");
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1.4 * DPR;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
   }
 };
 
 const drawSnow = (dt, secs) => {
-  if (!snowOn) return;
   ctx.fillStyle = "#ffffff";
   for (const f of snow) {
     f.y += (f.speed * DPR * dt) / H;
@@ -924,13 +1297,53 @@ const drawSparks = (dt) => {
     ctx.globalAlpha = 1 - s.life / s.max;
     ctx.drawImage(s.sprite, s.x - size / 2, s.y - size / 2, size, size);
   }
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i];
+    r.life += dt;
+    if (r.life > r.max) {
+      rings.splice(i, 1);
+      continue;
+    }
+    const k = r.life / r.max;
+    ctx.globalAlpha = (1 - k) * 0.7;
+    ctx.strokeStyle = "rgba(255,220,150,1)";
+    ctx.lineWidth = 3 * DPR * (1 - k);
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, easeOutCubic(k) * treeH * 0.45, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 1;
+};
+
+const drawConfetti = (dt) => {
+  for (let i = confetti.length - 1; i >= 0; i--) {
+    const c = confetti[i];
+    c.life += dt;
+    if (c.life > c.max || c.y > H + 40) {
+      confetti.splice(i, 1);
+      continue;
+    }
+    c.vx *= 1 - 2.2 * dt;
+    c.vy = c.vy * (1 - 2.2 * dt) + 520 * DPR * dt;
+    c.x += c.vx * dt + Math.sin(c.flip) * 0.6 * DPR;
+    c.y += c.vy * dt;
+    c.rot += c.vr * dt;
+    c.flip += c.vf * dt;
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.rot);
+    ctx.scale(1, Math.cos(c.flip));
+    ctx.globalAlpha = clamp((c.max - c.life) * 2, 0, 1);
+    ctx.fillStyle = c.color;
+    ctx.fillRect((-c.w / 2) * DPR, (-c.h / 2) * DPR, c.w * DPR, c.h * DPR);
+    ctx.restore();
+  }
   ctx.globalAlpha = 1;
 };
 
 /* ---------- Loop ---------- */
 
-const INTRO = reducedMotion ? 0.01 : 2.6;
 const start = performance.now();
 let last = start;
 
@@ -938,24 +1351,40 @@ const frame = (now) => {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
   const secs = (now - start) / 1000;
-  const progress = easeOutCubic(clamp(secs / INTRO, 0, 1));
+  sceneSecs = secs;
+
+  prevBuild = build;
+  build += (scrollTarget() - build) * Math.min(1, dt * 5);
+  if (Math.abs(scrollTarget() - build) < 0.0005) build = scrollTarget();
+  const st = STAGES();
+  updateStoryUI();
+
+  tilt = lerp(0.5, 0.12, easeInOutCubic(st.branches));
+  cosT = Math.cos(tilt);
+  sinT = Math.sin(tilt);
 
   if (!pointer) rotVel += (BASE_ROT - rotVel) * Math.min(1, 1.5 * dt);
-  rotation += rotVel * dt;
+  rotation += rotVel * dt + (build - prevBuild) * 9;
+  swingAmp = Math.max(swingAmp * Math.exp(-dt * 1.1), Math.min(0.35, Math.abs(rotVel - BASE_ROT) * 0.25));
+  shakeAmp *= Math.exp(-dt * 3);
+  shakeX = shakeAmp * Math.sin(secs * 17) * R * 0.04;
+  flash = Math.max(0, flash - dt * 1.8);
 
   ctx.clearRect(0, 0, W, H);
   drawSky(secs);
+  drawShootingStars(dt);
   drawGround();
-  drawTrunk(progress);
+  drawTrunk(st.trunk);
 
-  buildPasses(now, progress);
+  buildPasses(now, st);
   drawNeedles(0);
   drawDeco(0);
   drawNeedles(1);
   drawDeco(1);
-  drawStar(secs, progress);
+  drawStar(secs, dt);
 
   drawSparks(dt);
+  drawConfetti(dt);
   drawSnow(dt, secs);
 
   requestAnimationFrame(frame);

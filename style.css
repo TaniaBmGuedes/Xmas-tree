@@ -20,15 +20,29 @@ html,
 body {
   margin: 0;
   width: 100%;
-  height: 100%;
-  overflow: hidden;
   color: var(--cream);
   -webkit-tap-highlight-color: transparent;
 }
 
+html {
+  background: #06140d;
+  overflow-x: hidden;
+}
+
 body {
   min-height: 100dvh;
+  overflow-x: hidden;
   font-family: "Inter", system-ui, sans-serif;
+}
+
+.scroll-space {
+  height: 600vh;
+}
+
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
   background:
     radial-gradient(90% 45% at 50% 108%, rgba(160, 24, 36, 0.55) 0%, transparent 70%),
     radial-gradient(70% 40% at 50% -5%, rgba(31, 107, 69, 0.35) 0%, transparent 70%),
@@ -46,6 +60,108 @@ body.decorating #scene {
   height: 100%;
   display: block;
   z-index: 1;
+  touch-action: pan-y;
+}
+
+/* ---------- Scroll story ---------- */
+
+.story {
+  position: fixed;
+  z-index: 12;
+  left: 0;
+  right: 0;
+  bottom: 12vh;
+  pointer-events: none;
+  text-align: center;
+}
+
+.story-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(1.5rem, 1rem + 2.4vw, 2.8rem);
+  color: var(--cream);
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(4px);
+  transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
+}
+
+.story-line.is-on {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.story-arrow {
+  display: block;
+  margin-top: 0.4rem;
+  font-style: normal;
+  font-size: 0.8em;
+  color: var(--gold);
+  animation: bounce 1.6s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(10px); }
+}
+
+.build-bar {
+  position: fixed;
+  z-index: 12;
+  right: 0.6rem;
+  top: 50%;
+  width: 3px;
+  height: 30vh;
+  transform: translateY(-50%);
+  border-radius: 3px;
+  background: rgba(246, 239, 226, 0.15);
+  overflow: hidden;
+  transition: opacity 0.6s ease;
+}
+
+.build-bar span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100%;
+  background: linear-gradient(180deg, var(--gold), var(--red));
+  transform-origin: top;
+  transform: scaleY(0);
+}
+
+body.built .build-bar {
+  opacity: 0;
+}
+
+/* elements that only appear once the tree is built */
+.greeting-wrap,
+.presents,
+.toolbar {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease, translate 0.9s ease;
+  translate: 0 14px;
+}
+
+body.built .greeting-wrap,
+body.built .presents,
+body.built .toolbar {
+  opacity: 1;
+  translate: 0 0;
+}
+
+body.built .presents,
+body.built .toolbar {
+  pointer-events: auto;
 }
 
 /* ---------- Buttons ---------- */
@@ -199,24 +315,6 @@ select.btn option {
   letter-spacing: -0.01em;
   color: var(--gold);
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
-  animation: rise 1.2s ease 1.6s both;
-}
-
-.card-msg {
-  margin: 0.6rem auto 0;
-  max-width: 34rem;
-  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.2rem);
-  line-height: 1.45;
-  color: rgba(246, 239, 226, 0.88);
-  animation: rise 1.2s ease 2s both;
-}
-
-.card-from {
-  margin: 0.35rem 0 0;
-  font-family: "Fraunces", Georgia, serif;
-  font-size: 1.05rem;
-  color: var(--gold);
-  animation: rise 1.2s ease 2.3s both;
 }
 
 @keyframes rise {
@@ -323,6 +421,72 @@ select.btn option {
   transform: translateY(-3px) rotate(-2deg);
 }
 
+.present {
+  animation: wiggle 5s ease-in-out infinite;
+  animation-delay: var(--wd, 6s);
+}
+
+.p-red { --wd: 6s; }
+.p-gold { --wd: 6.4s; }
+.p-green { --wd: 6.8s; }
+
+.present:hover,
+.present.is-open {
+  animation: none;
+}
+
+@keyframes wiggle {
+  0%, 82%, 100% { transform: rotate(0); }
+  85% { transform: translateY(-4px) rotate(-6deg); }
+  88% { transform: translateY(-4px) rotate(5deg); }
+  91% { transform: translateY(-2px) rotate(-4deg); }
+  94% { transform: rotate(2deg); }
+}
+
+.present:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.present-hint {
+  position: absolute;
+  top: calc(100% + 0.7rem);
+  left: -50vw;
+  right: -50vw;
+  width: max-content;
+  margin: 0 auto;
+  padding: 0.45em 0.9em;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #2a1606;
+  background: var(--gold);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  animation: bob 2.4s ease-in-out infinite;
+  transition: opacity 0.6s ease;
+}
+
+.present-hint::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-bottom-color: var(--gold);
+}
+
+.presents.was-opened .present-hint {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+
 .present .box,
 .present .lid {
   position: absolute;
@@ -414,6 +578,7 @@ select.btn option {
 }
 
 .tab {
+  white-space: nowrap;
   font: 500 0.82rem/1 "Inter", system-ui, sans-serif;
   color: var(--cream);
   background: transparent;
@@ -428,11 +593,20 @@ select.btn option {
   color: #2a1606;
 }
 
-.tab-close {
+.music-note {
   margin-left: auto;
+  text-align: right;
+  line-height: 1.2;
+  align-self: center;
+  font-size: 0.75rem;
+  color: rgba(246, 239, 226, 0.75);
 }
 
-#spotify {
+.music-note[hidden] {
+  display: none;
+}
+
+.music-panel iframe {
   display: block;
   border-radius: 12px;
 }
@@ -509,22 +683,6 @@ select.btn option {
   margin-top: 0.4rem;
 }
 
-.card-link {
-  display: flex;
-  gap: 0.4rem;
-  margin-bottom: 0.8rem;
-}
-
-.card-link[hidden] {
-  display: none;
-}
-
-.card-link input {
-  flex: 1;
-  min-width: 0;
-  font-size: 0.85rem;
-}
-
 .gift-emoji {
   margin: 0;
   font-size: 2.4rem;
@@ -558,11 +716,15 @@ select.btn option {
   }
 
   .countdown {
-    top: auto;
-    bottom: calc(max(4.5vh, env(safe-area-inset-bottom, 0px) + 1rem) + 8.5rem);
+    top: calc(max(1rem, env(safe-area-inset-top, 0px) + 0.75rem) + 3.2rem);
     left: 50%;
     transform: translateX(-50%);
     text-align: center;
+  }
+
+  .cd-units b,
+  .cd-today {
+    font-size: 1.35rem;
   }
 
   .cd-units {
@@ -570,7 +732,11 @@ select.btn option {
   }
 
   .greeting-wrap {
-    bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px) + 0.75rem) + 3.6rem);
+    bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px) + 0.75rem) + 11.5rem);
+  }
+
+  .greeting {
+    font-size: clamp(1.9rem, 1.2rem + 4vw, 2.6rem);
   }
 
   .toolbar {
@@ -590,15 +756,23 @@ select.btn option {
   }
 
   .music-panel {
-    bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px) + 0.75rem) + 3.4rem);
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+    padding: 0.4rem;
+    bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px) + 0.75rem) + 3.2rem);
+  }
+
+  .music-tabs {
+    margin-bottom: 0.35rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .greeting,
-  .card-msg,
-  .card-from {
-    animation: none;
+  .scroll-space,
+  .story,
+  .build-bar {
+    display: none;
   }
 }
 
